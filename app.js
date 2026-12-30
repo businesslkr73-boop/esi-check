@@ -413,7 +413,7 @@ function sheet() {
 
 // src/config.ts
 var COMPANY = { name: "(\uC8FC)\uC2E0\uC6B0\uC774\uC5D0\uC2A4\uC528", tel: "031-374-9192" };
-var DRIVE_CLIENT_ID = "";
+var DRIVE_CLIENT_ID = "283590800151-8kiirnpvuieob0l04rltn55eeg4k6itq.apps.googleusercontent.com";
 
 // src/modules/monthly/paper.ts
 var PAPER_BANKS = 3;
@@ -1272,11 +1272,12 @@ function dashboard(list, picked, c, recs) {
 }
 
 // src/version.ts
-var VERSION = "0.9.0";
-var BUILD = 13;
+var VERSION = "0.10.0";
+var BUILD = 14;
 var RELEASED = "2026-12-30";
 var CHANGES = [
-  "\uC218\uC6A9\uAC00 \uB2F4\uB2F9\uC790\uC640 \uAE30\uC220\uC778\uB825\uC758 \uC774\uBA54\uC77C\uC744 \uB4F1\uB85D\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4",
+  "\uC6F9\uC571\uC758 \uAE30\uB85D\uC744 \uB0B4 \uAD6C\uAE00 \uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC800\uC7A5\uD558\uACE0 \uB2E4\uB978 \uAE30\uAE30\uC640 \uB9DE\uCD9C \uC218 \uC788\uC2B5\uB2C8\uB2E4",
+  "\uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC5F0\uACB0\uD558\uBA74 \uB9E4\uB2EC \uD55C \uBC88 \uC804\uCCB4\uB97C \uC790\uB3D9\uC73C\uB85C \uBC31\uC5C5\uD569\uB2C8\uB2E4",
   "\uD655\uC815\uD55C \uC810\uAC80 \uAE30\uB85D\uC744 PDF\uB85C \uBA54\uC77C\uC5D0 \uBCF4\uB0BC \uC218 \uC788\uC2B5\uB2C8\uB2E4"
 ];
 
@@ -2013,6 +2014,7 @@ function backupHtml() {
 }
 var onDrive = () => store.kind === "device" && configured();
 var syncing = false;
+var waiting = false;
 var again = false;
 var driveNote = "";
 var soon = 0;
@@ -2022,7 +2024,7 @@ var driveState = () => {
   if (store.kind === "device" && !onDrive()) status("\uC774 \uAE30\uAE30\uC5D0 \uC800\uC7A5");
   if (onDrive()) {
     const on = linked() && token();
-    status(syncing ? "\uB4DC\uB77C\uC774\uBE0C\uC5D0 \uB9DE\uCD94\uB294 \uC911" : on ? driveNote ? "\uB4DC\uB77C\uC774\uBE0C \uD655\uC778 \uD544\uC694" : "\uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC800\uC7A5\uB428" : linked() ? "\uB4DC\uB77C\uC774\uBE0C \uB85C\uADF8\uC778 \uD544\uC694" : "\uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5", !syncing && (!on || !!driveNote));
+    status(syncing ? "\uB4DC\uB77C\uC774\uBE0C\uC5D0 \uB9DE\uCD94\uB294 \uC911" : on && waiting && !driveNote ? navigator.onLine ? "\uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC62C\uB9AC\uB294 \uC911" : "\uC778\uD130\uB137 \uC5F0\uACB0\uB418\uBA74 \uC62C\uB9BC" : on ? driveNote ? "\uB4DC\uB77C\uC774\uBE0C \uD655\uC778 \uD544\uC694" : "\uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC800\uC7A5\uB428" : linked() ? "\uB4DC\uB77C\uC774\uBE0C \uB85C\uADF8\uC778 \uD544\uC694" : "\uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5", !syncing && (!on || !!driveNote));
   }
 };
 function driveHtml(full = false) {
@@ -2048,13 +2050,15 @@ async function driveGo() {
   } catch (e) {
     say(e.message, true);
     driveState();
-    if (route()[0] !== "rec") render();
+    if (!["rec", "mail"].includes(route()[0])) render();
     return;
   }
   await driveSync(true);
 }
 function driveSoon(ms = 4e3) {
   if (!onDrive() || !linked() || !token()) return;
+  waiting = true;
+  driveState();
   clearTimeout(soon);
   soon = window.setTimeout(() => void driveSync(), ms);
 }
@@ -2072,6 +2076,7 @@ async function driveSync(loud = false) {
     return;
   }
   syncing = true;
+  waiting = false;
   driveState();
   const mine = { customers: [...customers], inspections: [...inspections], revisions: [...revisions], staff: [...staff] };
   const find = (t, id) => ({ customers, inspections, revisions, staff })[t]?.find((x) => x.id === id);
@@ -2108,7 +2113,7 @@ async function driveSync(loud = false) {
   }
   syncing = false;
   driveState();
-  if (route()[0] !== "rec" && !editingCustomer && !editingStaff && document.activeElement?.id !== "q") render();
+  if (!["rec", "mail"].includes(route()[0]) && !editingCustomer && !editingStaff && document.activeElement?.id !== "q") render();
   if (again) {
     again = false;
     driveSoon(8e3);
@@ -2363,7 +2368,7 @@ function whereHtml() {
   <dt>\uC810\uAC80 \uAE30\uB85D, \uC0AC\uC9C4, \uC11C\uBA85, \uC218\uC6A9\uAC00\uC640 \uB2F4\uB2F9\uC790 \uC774\uBA54\uC77C</dt><dd>${app ? "\uC774 \uD734\uB300\uD3F0\uC758 \uC571 \uC804\uC6A9 \uC800\uC7A5 \uACF5\uAC04" : onDrive() && linked() ? "\uC774 \uAE30\uAE30\uC758 \uBE0C\uB77C\uC6B0\uC800\uC640 \uB0B4 \uAD6C\uAE00 \uB4DC\uB77C\uC774\uBE0C" : "\uC9C0\uAE08 \uC4F0\uB294 \uC774 \uAE30\uAE30\uC758 \uBE0C\uB77C\uC6B0\uC800 \uC548. \uC778\uD130\uB137 \uC11C\uBC84\uB85C \uBCF4\uB0B4\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."}</dd>
   <dt>PDF\uC640 \uBC31\uC5C5 \uD30C\uC77C</dt><dd>${app ? "\uACF5\uC720 \uCC3D\uC5D0\uC11C \uACE0\uB978 \uACF3(\uB0B4 \uD30C\uC77C, \uCE74\uCE74\uC624\uD1A1, \uB4DC\uB77C\uC774\uBE0C \uB4F1)" : "\uD734\uB300\uD3F0\uC740 \uACF5\uC720 \uCC3D\uC5D0\uC11C \uACE0\uB978 \uACF3(\uB0B4 \uD30C\uC77C, \uCE74\uCE74\uC624\uD1A1, \uB4DC\uB77C\uC774\uBE0C \uB4F1), \uCEF4\uD4E8\uD130\uB294 \uB2E4\uC6B4\uB85C\uB4DC \uD3F4\uB354"}</dd>
   <dt>\uC9C0\uAE08 \uC800\uC7A5\uB41C \uC591</dt><dd>\uC218\uC6A9\uAC00 ${customers.length}\uACF3, \uC810\uAC80 \uAE30\uB85D ${n}\uAC74<span id="used"></span></dd></dl>
-  <p class="hint">${app ? "\uC571\uC744 \uC9C0\uC6B0\uBA74 \uAE30\uB85D\uB3C4 \uD568\uAED8 \uC9C0\uC6CC\uC9D1\uB2C8\uB2E4." : "\uAE30\uAE30\uC640 \uBE0C\uB77C\uC6B0\uC800\uB9C8\uB2E4 \uB530\uB85C \uC800\uC7A5\uB429\uB2C8\uB2E4. \uD06C\uB86C\uC5D0\uC11C \uC801\uC740 \uAE30\uB85D\uC740 \uB2E4\uB978 \uBE0C\uB77C\uC6B0\uC800\uB098 \uB2E4\uB978 \uD734\uB300\uD3F0\uC5D0\uC11C \uBCF4\uC774\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uBE0C\uB77C\uC6B0\uC800\uC758 \uC0AC\uC774\uD2B8 \uC790\uB8CC\uB97C \uC9C0\uC6B0\uAC70\uB098 \uC544\uC774\uD3F0\uC5D0\uC11C \uD648 \uD654\uBA74\uC758 \uC571\uC744 \uC9C0\uC6B0\uBA74 \uAE30\uB85D\uB3C4 \uC9C0\uC6CC\uC9D1\uB2C8\uB2E4."}</p></section>`;
+  <p class="hint">${app ? "\uC571\uC744 \uC9C0\uC6B0\uBA74 \uAE30\uB85D\uB3C4 \uD568\uAED8 \uC9C0\uC6CC\uC9D1\uB2C8\uB2E4." : onDrive() && linked() ? "\uAC19\uC740 \uAD6C\uAE00 \uACC4\uC815\uC73C\uB85C \uC5F0\uACB0\uD55C \uAE30\uAE30\uB07C\uB9AC \uAE30\uB85D\uC774 \uB9DE\uCDB0\uC9D1\uB2C8\uB2E4. \uB85C\uADF8\uC778\uC774 \uD480\uB9B0 \uB3D9\uC548 \uC801\uC740 \uAE30\uB85D\uC740 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC788\uB2E4\uAC00, \uB2E4\uC2DC \uB85C\uADF8\uC778\uD558\uBA74 \uC62C\uB77C\uAC11\uB2C8\uB2E4." : "\uAE30\uAE30\uC640 \uBE0C\uB77C\uC6B0\uC800\uB9C8\uB2E4 \uB530\uB85C \uC800\uC7A5\uB429\uB2C8\uB2E4. \uD06C\uB86C\uC5D0\uC11C \uC801\uC740 \uAE30\uB85D\uC740 \uB2E4\uB978 \uBE0C\uB77C\uC6B0\uC800\uB098 \uB2E4\uB978 \uD734\uB300\uD3F0\uC5D0\uC11C \uBCF4\uC774\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uBE0C\uB77C\uC6B0\uC800\uC758 \uC0AC\uC774\uD2B8 \uC790\uB8CC\uB97C \uC9C0\uC6B0\uAC70\uB098 \uC544\uC774\uD3F0\uC5D0\uC11C \uD648 \uD654\uBA74\uC758 \uC571\uC744 \uC9C0\uC6B0\uBA74 \uAE30\uB85D\uB3C4 \uC9C0\uC6CC\uC9D1\uB2C8\uB2E4."}</p></section>`;
 }
 async function showUsed() {
   if (store.kind !== "device" || !navigator.storage?.estimate) return;
