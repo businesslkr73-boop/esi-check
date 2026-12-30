@@ -396,7 +396,7 @@ function sheet() {
     const v = s ?? "";
     text(v, x, y, fit(v, w, size), "middle", color, 600);
   };
-  const cell = (s, x, y, w, h, size = 12) => {
+  const cell2 = (s, x, y, w, h, size = 12) => {
     const z = fit(s, w - 6, size);
     box(x, y, w, h);
     text(s, x + w / 2, y + h / 2 + z * 0.36, z);
@@ -416,7 +416,7 @@ function sheet() {
     if (rec.status === "draft") o.push('<text x="413" y="600" font-size="90" text-anchor="middle" fill="#c22" fill-opacity=".13" font-weight="700" transform="rotate(-30 413 600)">\uC791\uC131 \uC911</text>');
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 827 1169" width="827" height="1169" font-family="'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif" role="img" aria-label="${esc(rec.customer.name)} ${title}"><rect width="827" height="1169" fill="#fff"/>${o.join("")}</svg>`;
   };
-  return { box, text, pen, cell, val, image, finish };
+  return { box, text, pen, cell: cell2, val, image, finish };
 }
 
 // src/config.ts
@@ -426,7 +426,7 @@ var DRIVE_CLIENT_ID = "283590800151-8kiirnpvuieob0l04rltn55eeg4k6itq.apps.google
 // src/modules/monthly/paper.ts
 var PAPER_BANKS = 3;
 function paper({ rec }) {
-  const { box, text, pen, cell, val, image, finish } = sheet(), d = rec.data, c = rec.customer;
+  const { box, text, pen, cell: cell2, val, image, finish } = sheet(), d = rec.data, c = rec.customer;
   const volt = (s) => {
     const n = num(s);
     return n === null ? "" : `${fmt(n)} V`;
@@ -441,27 +441,27 @@ function paper({ rec }) {
   text("\uACB0", 346, 66);
   text("\uC7AC", 346, 86);
   ["\uC791\uC131", "\uAC80\uD1A0", "\uC2B9\uC778"].forEach((t, i) => {
-    cell(t, 362 + i * 98, 40, 98, 20);
+    cell2(t, 362 + i * 98, 40, 98, 20);
     box(362 + i * 98, 60, 98, 42);
   });
-  cell("\uC810\uAC80\uC885\uBCC4 \xB7 \uD69F\uC218", 656, 40, 131, 20);
+  cell2("\uC810\uAC80\uC885\uBCC4 \xB7 \uD69F\uC218", 656, 40, 131, 20);
   if (!d["visit.need"]) val(`${d["kind"] ?? ""} \xB7 \uC774\uB2EC ${d["visit"] || "-"}\uD68C\uCC28`, 656, 60, 131, 42);
   else {
     box(656, 60, 131, 42);
     text(d["kind"] ?? "", 721, 77, 13, "middle", PEN, 600);
     text(`\uC774\uB2EC ${d["visit"] || "-"}\uD68C\uCC28 / \uC6D4 ${d["visit.need"]}\uD68C`, 721, 95, 12.5, "middle", PEN, 600);
   }
-  cell("\uC218\uC6A9\uAC00\uBC88\uD638", L, 102, 70, 27);
+  cell2("\uC218\uC6A9\uAC00\uBC88\uD638", L, 102, 70, 27);
   val(c.no, 110, 102, 90, 27);
-  cell("\uC0C1\uD638", 200, 102, 46, 27);
+  cell2("\uC0C1\uD638", 200, 102, 46, 27);
   val(c.name, 246, 102, 194, 27, 15);
-  cell("\uC804\uC555", 440, 102, 70, 27);
+  cell2("\uC804\uC555", 440, 102, 70, 27);
   val(volt(c.volt), 510, 102, 80, 27);
-  cell("\uC124\uBE44\uC6A9\uB7C9", 590, 102, 50, 49, 11);
+  cell2("\uC124\uBE44\uC6A9\uB7C9", 590, 102, 50, 49, 11);
   val(`\uC218\uC804 ${kwOf(c.kw)} / \uBC1C\uC804 ${kwOf(c.genKw)}`, 640, 102, 147, 27);
   box(L, 129, 400, 22);
   text("\uC801\uD569 : \u25CB    \uBD80\uC801\uD569 : \xD7    \uD574\uB2F9\uC5C6\uC74C : /", L + 10, 144, 12, "start");
-  cell("\uBC1C\uC804\uC804\uC555", 440, 129, 70, 22);
+  cell2("\uBC1C\uC804\uC804\uC555", 440, 129, 70, 22);
   val(volt(c.genVolt), 510, 129, 80, 22);
   val(`\uD0DC\uC591\uAD11 ${kwOf(c.solarKw)}`, 640, 129, 147, 22);
   const NUMS = [["\uC99D", "add", 22], ["\uAC10", "del", 22], ["\uBD80\uC801\uD569", "bad", 36], ["\uC218\uB7C9", "qty", 36]];
@@ -471,17 +471,17 @@ function paper({ rec }) {
       box(x, y, lw, 24);
       text(a, x + lw / 2, y + 10, 10, "middle", "#111", 700);
       text(b, x + lw / 2, y + 21, 10, "middle", "#111", 700);
-    } else cell(g2.title, x, y, lw, 24);
-    cell("\uD310\uC815", x + lw, y, 32, 24, 11);
+    } else cell2(g2.title, x, y, lw, 24);
+    cell2("\uD310\uC815", x + lw, y, 32, 24, 11);
     let hx = x + lw + 32;
     for (const [t, , w] of NUMS) {
-      cell(t, hx, y, w, 24, 11);
+      cell2(t, hx, y, w, 24, 11);
       hx += w;
     }
     for (let i = 0; i < rows; i++) {
       const it = g2.items[i], ry = y + 24 + i * 21;
       let cx = x + lw + 32;
-      cell(it ? it.label + (it.unit ? `(${it.unit})` : "") : "", x, ry, lw, 21, 11.5);
+      cell2(it ? it.label + (it.unit ? `(${it.unit})` : "") : "", x, ry, lw, 21, 11.5);
       val(it && d[it.key], x + lw, ry, 32, 21);
       for (const [, k, w] of NUMS) {
         val(it && (k !== "bad" || d[it.key] === "\xD7") ? d[`${k}.${it.key}`] : "", cx, ry, w, 21, 12);
@@ -493,7 +493,7 @@ function paper({ rec }) {
   col(GROUPS[1], 287, 151, 95, 16);
   col(GROUPS[2], L, 511, 99, 7);
   col(GROUPS[3], 287, 511, 95, 7);
-  cell("\uC804\uAE30\uC548\uC804\uAD50\uC721 \uBC0F \uC219\uC9C0\uC0AC\uD56D", 530, 151, 257, 24, 13);
+  cell2("\uC804\uAE30\uC548\uC804\uAD50\uC721 \uBC0F \uC219\uC9C0\uC0AC\uD56D", 530, 151, 257, 24, 13);
   box(530, 175, 257, 507);
   let ey = 194;
   EDU.forEach((e, i) => {
@@ -505,11 +505,11 @@ function paper({ rec }) {
     ey += 5;
   });
   const kw = peakKw(rec), meter = meterOf(rec), reading = peakReading(rec);
-  cell("\uC5ED\uB960", L, 682, 90, 21);
+  cell2("\uC5ED\uB960", L, 682, 90, 21);
   const pct = (k) => `${d[k] || "-"}${d[k] === "/" ? "" : " %"}`;
   val(pct("pf"), 130, 682, 70, 21);
   PF.forEach(([k, t], i) => val(`${t} ${pct(k)}`, 200 + i * 80, 682, 80, 21, 12));
-  cell("\uB2F9\uC6D4\uCD5C\uB300\uC804\uB825", L, 703, 90, 21);
+  cell2("\uB2F9\uC6D4\uCD5C\uB300\uC804\uB825", L, 703, 90, 21);
   val(`\uC9C0\uCE68 ${meter ? reading === null ? "-" : fmt(reading, 4) : d["peak"] || "-"} \xD7 \uBC30\uC728 ${c.mult || "-"}`, 220, 703, 140, 21, 12);
   val(kw !== null ? `${fmt(kw)} kW` : "kW", 130, 703, 90, 21);
   box(L, 724, 32, 147);
@@ -527,13 +527,13 @@ function paper({ rec }) {
     ], h = 147 / rows.length;
     rows.forEach((r, i) => {
       const y = 724 + i * h;
-      cell(r.no, 72, y, 24, h, 11);
-      cell(r.name, 96, y, 92, h, 11);
+      cell2(r.no, 72, y, 24, h, 11);
+      cell2(r.name, 96, y, 92, h, 11);
       val(d[`meter.${r.no}`], 188, y, 76, h);
       val(r.right, 264, y, 96, h, 11);
     });
   } else METERS.forEach((m, i) => {
-    cell(m, 72, 724 + i * 29.4, 58, 29.4);
+    cell2(m, 72, 724 + i * 29.4, 58, 29.4);
     val(d[`meter.${m}`], 130, 724 + i * 29.4, 230, 29.4, 14);
   });
   for (let n = 0; n < PAPER_BANKS; n++) {
@@ -542,16 +542,16 @@ function paper({ rec }) {
     pen(b?.name, 387, y + (b?.kva ? 28 : 35), 48, 12);
     pen(b?.kva ? `${b.kva} kVA` : "", 387, y + 46, 48, 11);
     [["\uBD80\uD558\uC804\uB958(A)", "i", PHASE_I], ["\uBD80\uD558\uC804\uC555(V)", "v", PHASE_V]].forEach(([t, k, ph], r) => {
-      cell(t, 414, y + r * 21, 57, 21, 11);
+      cell2(t, 414, y + r * 21, 57, 21, 11);
       ph.forEach((p, i) => {
-        cell(phase(p), 471 + i * 79, y + r * 21, 34, 21, k === "v" ? 10 : 11);
+        cell2(phase(p), 471 + i * 79, y + r * 21, 34, 21, k === "v" ? 10 : 11);
         val(b ? d[`b${n}.${k}.${p}`] : "", 505 + i * 79, y + r * 21, 45, 21);
       });
     });
-    cell("\uB204\uC124\uC804\uB958(mA)", 414, y + 42, 57, 21, 11);
+    cell2("\uB204\uC124\uC804\uB958(mA)", 414, y + 42, 57, 21, 11);
     if (oneLeak(rec, n)) val(b ? d[`b${n}.leak`] : "", 471, y + 42, 316, 21);
     else PHASE_I.forEach((p, i) => {
-      cell(phase(p), 471 + i * 79, y + 42, 34, 21, 11);
+      cell2(phase(p), 471 + i * 79, y + 42, 34, 21, 11);
       val(b ? d[`b${n}.leak.${p}`] : "", 505 + i * 79, y + 42, 45, 21);
     });
   }
@@ -579,10 +579,10 @@ function paper({ rec }) {
   box(L, 1030, 370, 70);
   text(`\uC804\uAE30\uC124\uBE44 \uBB38\uC758\uB294  ${COMPANY.name}`, 225, 1059, 15, "middle", "#111", 700);
   text(`TEL ${COMPANY.tel}`, 225, 1082, 13);
-  cell("\uD655\uC778", 410, 1030, 46, 70);
+  cell2("\uD655\uC778", 410, 1030, 46, 70);
   [["\uC810\uAC80\uC785\uD68C\uC790", "witness", ""], ["\uC548\uC804\uAD00\uB9AC\uC790 (\uC810\uAC80\uB2F4\uB2F9\uC790)", "manager", d["inspector"]]].forEach(([t, k, name2], i) => {
     const y = 1030 + i * 35, s = d[`sign.${k}`];
-    cell(t, 456, y, 134, 35);
+    cell2(t, 456, y, 134, 35);
     box(590, y, 197, 35);
     pen(name2, 628, y + 22, 66, 13);
     image(s, 666, y + 1, 90, 33);
@@ -764,7 +764,7 @@ function view2(c) {
 // src/modules/thermal/paper.ts
 var COLOR = { \uC815\uC0C1: PEN, \uC694\uC8FC\uC758: "#8a4b00", \uC774\uC0C1: "#b3261e" };
 function paper2({ rec, photo }) {
-  const { box, text, pen, cell, val, image, finish } = sheet(), d = rec.data, c = rec.customer, [yy, mm, dd] = rec.date.split("-");
+  const { box, text, pen, cell: cell2, val, image, finish } = sheet(), d = rec.data, c = rec.customer, [yy, mm, dd] = rec.date.split("-");
   const unit = (k, u) => {
     const n = num(d[k]);
     return n === null ? "-" : `${fmt(n, 2)}${u}`;
@@ -776,25 +776,25 @@ function paper2({ rec, photo }) {
   pen(d["inspector"], 620, 92, 72, 13);
   if (d["same"] !== "1") image(d["sign.measurer"], 660, 66, 86, 32);
   text(d["same"] === "1" ? "(\uC11C\uBA85 \uC0DD\uB7B5, \uC81C6\uC870)" : "(\uC11C\uBA85)", 787, 92, d["same"] === "1" ? 11 : 13, "end");
-  cell("\uC0C1\uD638", L, 102, 70, 28);
+  cell2("\uC0C1\uD638", L, 102, 70, 28);
   val(c.name, 110, 102, 200, 28, 14);
-  cell("\uAD6C\uBD84", 310, 102, 60, 28);
+  cell2("\uAD6C\uBD84", 310, 102, 60, 28);
   val(d["div"], 370, 102, 140, 28);
-  cell("\uCE21\uC815\uC7A5\uBE44", 510, 102, 80, 28);
+  cell2("\uCE21\uC815\uC7A5\uBE44", 510, 102, 80, 28);
   val(d["device"], 590, 102, 197, 28);
-  cell("\uC0AC\uC6A9\uC804\uC555", L, 130, 70, 28);
+  cell2("\uC0AC\uC6A9\uC804\uC555", L, 130, 70, 28);
   val(unit("volt", " V"), 110, 130, 200, 28);
-  cell("\uCE21\uC815\uC870\uAC74", 310, 130, 60, 28);
+  cell2("\uCE21\uC815\uC870\uAC74", 310, 130, 60, 28);
   val(`\uBD80\uD558\uC804\uB958 ${unit("amp", " A")}  /  \uC678\uAE30\uC628\uB3C4 ${unit("air", " \u2103")}  /  \uBC29\uC0AC\uC728 ${unit("emis", "")}`, 370, 130, 417, 28);
   text("1. \uCE21\uC815\uB300\uC0C1 \uBC0F \uBD80\uC704\uBCC4 \uCE21\uC815\uC628\uB3C4", L, 180, 13, "start", "#111", 700);
   const X = [100, 240, 330, 410, 490, 570, 650], WD = [140, 90, 80, 80, 80, 80, 137], H2 = 20.8;
-  cell("\uCE21\uC815\uB300\uC0C1", L, 188, 60, 26);
+  cell2("\uCE21\uC815\uB300\uC0C1", L, 188, 60, 26);
   TARGETS.forEach((t, i) => {
     const y = 214 + i * 5 * H2, l = wrap(d[`target.${t}`] ?? "", 5).slice(0, 7);
     box(L, y, 60, 5 * H2);
     l.forEach((s, j) => text(s.trim(), L + 30, y + 2.5 * H2 + 4 + (j - (l.length - 1) / 2) * 13, 11, "middle", PEN, 600));
   });
-  ["\uCE21\uC815\uBD80\uC704", "\uC628\uB3C4(\u2103)", ...POINTS.map((p) => p[1]), "\uC628\uB3C4\uCC28", "\uD310\uC815"].forEach((t, i) => cell(t, X[i], 188, WD[i], 26));
+  ["\uCE21\uC815\uBD80\uC704", "\uC628\uB3C4(\u2103)", ...POINTS.map((p) => p[1]), "\uC628\uB3C4\uCC28", "\uD310\uC815"].forEach((t, i) => cell2(t, X[i], 188, WD[i], 26));
   ROWS.forEach((n, i) => {
     const y = 214 + i * H2, on = active(rec, n), skip = d[`r${n}.skip`] === "1" && !!d[`r${n}.name`], g2 = gap(rec, n), l = levelOf(rec, n);
     val(d[`r${n}.name`], X[0], y, WD[0], H2);
@@ -810,16 +810,16 @@ function paper2({ rec, photo }) {
   text("2. \uCE21\uC815\uBD80\uC704\uC758 Thermographic", L, 462, 13, "start", "#111", 700);
   SHOTS.forEach(([k, t], r) => {
     const y = 470 + r * 167;
-    cell(t, L, y, 61, 167);
+    cell2(t, L, y, 61, 167);
     PAIRS.forEach((p, i) => {
       const x = 101 + i * 343, id = d[`photo.${p}.${k}`];
       box(x, y, 343, 167);
       if (id && !image(photo?.(id), x + 3, y + 3, 337, 161)) text(photo?.(id) === void 0 ? "\uC0AC\uC9C4\uC744 \uBD88\uB7EC\uC624\uB294 \uC911" : "\uC0AC\uC9C4\uC744 \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4", x + 171, y + 88);
     });
   });
-  cell("\uCE21\uC815\uBD80\uC704", L, 804, 61, 20);
-  cell("\uCE21\uC815\uAC12", L, 824, 61, 20);
-  cell("\uCD2C\uC601\xB7\uACB0\uACFC", L, 844, 61, 20);
+  cell2("\uCE21\uC815\uBD80\uC704", L, 804, 61, 20);
+  cell2("\uCE21\uC815\uAC12", L, 824, 61, 20);
+  cell2("\uCD2C\uC601\xB7\uACB0\uACFC", L, 844, 61, 20);
   const shown = (p, ks) => ks.filter(([k]) => d[`${k}.${p}`]).map(([k, t, u]) => `${t} ${d[`${k}.${p}`]}${u}`).join("  ");
   PAIRS.forEach((p, i) => {
     val(shown(p, SHEET.slice(0, 6)), 101 + i * 343, 824, 343, 20, 12);
@@ -832,7 +832,7 @@ function paper2({ rec, photo }) {
   const lines = [`\u203B \uD310\uC815\uACB0\uACFC : ${summary(rec)}`, ...defects2(rec).map((x) => `\xD7 ${x.label}: ${x.note || "\uB0B4\uC6A9 \uC5C6\uC74C"} \u2192 ${x.fixed ? `${x.fixNote || "\uC870\uCE58 \uC644\uB8CC"}${x.fixDate ? ` (${x.fixDate} \uC644\uB8CC)` : ""}` : "\uBBF8\uC870\uCE58"}`), d["opinion"] ?? ""].filter(Boolean).flatMap((s) => wrap(s, 59));
   (lines.length > 6 ? [...lines.slice(0, 5), "\u2026 \uC774\uD558 \uB0B4\uC6A9\uC740 \uC804\uC0B0 \uAE30\uB85D\uC5D0 \uC788\uC2B5\uB2C8\uB2E4."] : lines).forEach((l, i) => text(l, L + 8, 930 + i * 15.5, 12, "start", PEN, 600));
   text("4. \uD310\uC815\uAE30\uC900", L, 1034, 13, "start", "#111", 700);
-  cell("3\uC0C1 \uBE44\uAD50\uBC95", L, 1041, 126, 22);
+  cell2("3\uC0C1 \uBE44\uAD50\uBC95", L, 1041, 126, 22);
   box(166, 1041, 621, 22);
   text("5 \u2103 \uC774\uD558 : \uC815\uC0C1  /  5 \u2103 \uCD08\uACFC ~ 10 \u2103 \uBBF8\uB9CC : \uC694\uC8FC\uC758  /  10 \u2103 \uC774\uC0C1 : \uC774\uC0C1", 174, 1056, 12, "start");
   box(L, 1063, 126, 36);
@@ -986,7 +986,7 @@ function view3(c) {
 // src/modules/quality/paper.ts
 var COLOR2 = { \uC801\uD569: PEN, \uC694\uC8FC\uC758: "#b3261e", \uC7AC\uCE21\uC815: "#8a4b00" };
 function paper3({ rec }) {
-  const { box, text, pen, cell, val, image, finish } = sheet(), d = rec.data, [yy, mm, dd] = rec.date.split("-");
+  const { box, text, pen, cell: cell2, val, image, finish } = sheet(), d = rec.data, [yy, mm, dd] = rec.date.split("-");
   text("\uC804\uC6D0 \uD488\uC9C8 \uCE21\uC815 \uAE30\uB85D\uD45C", 413, 62, 22, "middle", "#111", 700);
   text("\uC0C1\uD638 :", L, 92, 13, "start");
   text(rec.customer.name, L + 42, 92, 13, "start", PEN, 600);
@@ -1004,12 +1004,12 @@ function paper3({ rec }) {
   two(0, "\uBA85\uCE6D \uBC0F \uC6A9\uB7C9", "(kVA)", T, 60);
   two(1, "\uCD5C\uB300\uC804\uB825", "(kW)", T, 60);
   two(2, "\uC5ED\uB960", "(%)", T, 60);
-  cell("\uC804\uC555", X[3], T, 160, 24);
-  cell("\uC804\uB958", X[5], T, 235, 24);
-  cell("\uACB0\uACFC", X[8], T, WD[8], 60);
-  cell("\uC804\uC555 (V)", X[3], T + 24, WD[3], 36);
+  cell2("\uC804\uC555", X[3], T, 160, 24);
+  cell2("\uC804\uB958", X[5], T, 235, 24);
+  cell2("\uACB0\uACFC", X[8], T, WD[8], 60);
+  cell2("\uC804\uC555 (V)", X[3], T + 24, WD[3], 36);
   two(4, "THD (%)", "\uD544\uC694\uC2DC", T + 24, 36);
-  cell("\uC804\uB958 (A)", X[5], T + 24, WD[5], 36);
+  cell2("\uC804\uB958 (A)", X[5], T + 24, WD[5], 36);
   two(6, "\uBD88\uD3C9\uD615\uB960", "(%)", T + 24, 36);
   two(7, "THD (%)", "\uD544\uC694\uC2DC", T + 24, 36);
   const show2 = (v) => {
@@ -1043,28 +1043,28 @@ function paper3({ rec }) {
   (lines.length > 10 ? [...lines.slice(0, 9), "\u2026 \uC774\uD558 \uB0B4\uC6A9\uC740 \uC804\uC0B0 \uAE30\uB85D\uC5D0 \uC788\uC2B5\uB2C8\uB2E4."] : lines).forEach((l, i) => text(l, L + 8, 499 + i * 16, 12, "start", PEN, 600));
   text("\uD310\uC815 \uAE30\uC900", L, 674, 13, "start", "#111", 700);
   const Y = 682, h = 20;
-  cell("\uAD6C\uBD84", L, Y, 316, 22);
-  cell("\uAE30\uC900", 356, Y, 275, 22);
-  cell("\uD310\uC815", 631, Y, 156, 22);
-  cell("\uC804\uC6D0\uD488\uC9C8 \uBD84\uC11D", L, Y + 22, 156, h * 7);
+  cell2("\uAD6C\uBD84", L, Y, 316, 22);
+  cell2("\uAE30\uC900", 356, Y, 275, 22);
+  cell2("\uD310\uC815", 631, Y, 156, 22);
+  cell2("\uC804\uC6D0\uD488\uC9C8 \uBD84\uC11D", L, Y + 22, 156, h * 7);
   [["\uBD88\uD3C9\uD615\uB960 (%)", "30 % \uC774\uD558", "30 % \uCD08\uACFC"], ["\uC5ED\uB960 (%)", "90 % \uC774\uC0C1", "90 % \uBBF8\uB9CC"], ["\uC804\uB825", "\uC804\uB825\uC740 \uC124\uBE44\uC6A9\uB7C9\uAE30\uC900 \uC774\uD558", "\uC804\uB825\uC740 \uC124\uBE44\uC6A9\uB7C9\uAE30\uC900 \uCD08\uACFC"]].forEach(([t, ok, no], i) => {
     const y = Y + 22 + i * 2 * h;
-    cell(t, 196, y, 160, h * 2);
-    cell(ok, 356, y, 275, h);
-    cell("\uC801\uD569", 631, y, 156, h);
-    cell(no, 356, y + h, 275, h);
-    cell("\uC694\uC8FC\uC758", 631, y + h, 156, h);
+    cell2(t, 196, y, 160, h * 2);
+    cell2(ok, 356, y, 275, h);
+    cell2("\uC801\uD569", 631, y, 156, h);
+    cell2(no, 356, y + h, 275, h);
+    cell2("\uC694\uC8FC\uC758", 631, y + h, 156, h);
   });
   {
     const y = Y + 22 + 6 * h;
-    cell("\uACF5\uD1B5", 196, y, 160, h);
-    cell("\uBE48\uCE78, NaN \uB4F1 \uC22B\uC790\uAC00 \uC544\uB2CC \uAC12", 356, y, 275, h);
-    cell("\uD310\uC815\uD558\uC9C0 \uC54A\uC74C (\uC7AC\uCE21\uC815)", 631, y, 156, h);
+    cell2("\uACF5\uD1B5", 196, y, 160, h);
+    cell2("\uBE48\uCE78, NaN \uB4F1 \uC22B\uC790\uAC00 \uC544\uB2CC \uAC12", 356, y, 275, h);
+    cell2("\uD310\uC815\uD558\uC9C0 \uC54A\uC74C (\uC7AC\uCE21\uC815)", 631, y, 156, h);
   }
   text("\uC804\uB958 \uBD88\uD3C9\uD615\uB960(%) = (\uCD5C\uB300 \uC804\uB958 \u2212 \uCD5C\uC18C \uC804\uB958) \xF7 3\uC0C1 \uD3C9\uADE0 \uC804\uB958 \xD7 100", L, 864, 12, "start");
   text("[\uCC38\uACE0] IEEE 519 \uACE0\uC870\uD30C \uAE30\uC900, \uC218\uC804\uC804\uC555 69 kV \uC774\uD558 (\uACE0\uC2DC \uD310\uC815\uC5D0\uB294 \uD3EC\uD568\uD558\uC9C0 \uC54A\uC74C)", L, 892, 12, "start", "#111", 700);
   const cols = ["Isc/IL", "11\uCC28 \uBBF8\uB9CC", "11 ~ 17\uCC28", "17 ~ 23\uCC28", "23 ~ 35\uCC28", "35\uCC28 \uC774\uC0C1", "ITDD (%)"], cw = W / 7;
-  cols.forEach((t, i) => cell(t, L + i * cw, 900, cw, 22));
+  cols.forEach((t, i) => cell2(t, L + i * cw, 900, cw, 22));
   IEEE.forEach((r, j) => {
     const on = rows.some((n) => d[`q${n}.isc`] === r[0]);
     r.forEach((v, i) => {
@@ -1112,6 +1112,90 @@ var planned = [
   { title: "\uC5F0\uAC04\uBCF4\uACE0", period: "\uC5F0\uCC28", form: "\uB0B4\uBD80 \uBCF4\uACE0\uC11C" }
 ];
 var moduleOf = (id) => modules.find((m) => m.id === id) ?? monthly;
+
+// src/modules/plant.ts
+var PLAN = [
+  ["line", "\uC778\uC785 \uC120\uB85C", false, ["hv.\uAC00\uACF5\uC804\uC120\uB85C", "hv.\uC9C0\uC911\uC804\uC120\uB85C", "hv.\uC778\uC785\uBAA8\uC120", "lv.\uC778\uC785\uAD6C \uBC30\uC120"], /인입|모선|케이블/],
+  ["sw", "\uAC1C\uD3D0\uAE30\xB7\uCC28\uB2E8\uAE30", false, ["hv.\uC218\uBC30\uC804\uAC1C\uD3D0\uAE30", "hv.\uCC28\uB2E8\uAE30\uB958"], /ASS|LBS|VCB|개폐기|\bDS\b/],
+  ["la", "\uD53C\uB8B0\uAE30", false, ["hv.\uD53C\uB8B0\uAE30"], /\bLA\b|피뢰/],
+  ["mof", "\uACC4\uB7C9\xB7\uBCC0\uC131\uAE30", false, ["hv.\uBCC0\uC131\uAE30"], /MOF|변성기|계량|\b[PC]T\b/],
+  ["pf", "\uC804\uB825\uD4E8\uC988", false, ["hv.\uC804\uB825\uD4E8\uC988"], /\bPF\b|\bCOS\b|퓨즈/],
+  ["tr", "\uBCC0\uC555\uAE30", false, ["hv.\uBCC0\uC555\uAE30"], /변압기|\bTR\b/],
+  ["lv", "\uBC30\uC804\uBC18", false, ["hv.\uC218\uBC30\uC804\uBC18", "hv.\uACC4\uC804\uAE30\uB958", "hv.\uBCF4\uD638\uC124\uBE44", "lv.\uBD84\xB7\uBC30\uC804\uBC18", "lv.ACB, MCCB", "lv.\uB204\uC804\uCC28\uB2E8\uAE30", "lv.\uAC1C\uD3D0\uAE30"], /배전반|분전반|ACB|MCCB|ELB/],
+  ["load", "\uBD80\uD558 \uC124\uBE44", true, ["hv.\uC804\uB825\uC6A9\uCF58\uB374\uC11C", "hv.\uBD80\uD558\uC124\uBE44", "hv.\uAE30\uD0C0\uC124\uBE44", ...["\uBD80\uD558\uC124\uBE44\uBC30\uC120", "\uC804\uB3D9\uAE30", "\uCF58\uB374\uC11C", "\uC870\uBA85\uC7A5\uCE58", "\uAD6C\uB0B4 \uC804\uC120\uB85C", "\uC804\uC5F4\uC7A5\uCE58", "\uC804\uAE30\uC6A9\uC811\uAE30", "\uBD80\uD558\uC124\uBE44", "\uAE30\uD0C0\uC124\uBE44"].map((x) => "lv." + x)], /전동기|콘덴서|부하|모터/],
+  ["gnd", "\uC811\uC9C0", true, ["hv.\uC811\uC9C0\uC124\uBE44", "lv.\uC811\uC9C0\uC124\uBE44"], /접지/],
+  ["gen", "\uBC1C\uC804\uC124\uBE44", true, ITEMS.filter((i) => i.key.startsWith("gen.")).map((i) => i.key), /발전기|비상발전|\bATS\b/],
+  ["pv", "\uD0DC\uC591\uAD11", true, ITEMS.filter((i) => i.key.startsWith("pv.")).map((i) => i.key), /태양광|인버터/]
+];
+var COVERED = PLAN.flatMap((p) => p[3]);
+var RANK = ["bad", "warn", "none", "ok", "unused"];
+var cell = (lines) => ({ state: RANK.find((s) => lines.some((l) => l.state === s)) ?? "unused", lines: [...lines].sort((a, b) => RANK.indexOf(a.state) - RANK.indexOf(b.state)) });
+function itemLine(rec, key2) {
+  const d = rec.data, v = (d[key2] ?? "").trim(), i = ITEMS.find((x) => x.key === key2), both = COVERED.some((k) => k !== key2 && k.split(".")[1] === i.label), name2 = both ? `${key2.startsWith("hv.") ? "\uACE0\uC555" : "\uC800\uC555"} ${i.label}` : i.label;
+  if (v === "/") return { state: "unused", name: name2, text: "\uD574\uB2F9 \uC5C6\uC74C" };
+  if (v === "\xD7") {
+    const note2 = (d[`note.${key2}`] ?? "").trim();
+    return d[`fix.${key2}`] === "1" ? { state: "ok", name: name2, text: `\uC870\uCE58 \uC644\uB8CC${d[`fixdate.${key2}`] ? ` (${d[`fixdate.${key2}`]})` : ""}${note2 ? `: ${note2}` : ""}` } : { state: "bad", name: name2, text: `\uBD80\uC801\uD569, \uBBF8\uC870\uCE58${note2 ? `: ${note2}` : ""}` };
+  }
+  if (v === "\u25CB") return { state: "ok", name: name2, text: "\uC801\uD569" };
+  if (i.unit && num(v) !== null) return { state: "ok", name: name2, text: `${v} ${i.unit}` };
+  return { state: "none", name: name2, text: v ? `"${v}": \uB2E4\uC2DC \uCE21\uC815 \uD544\uC694` : "\uC810\uAC80\uD558\uC9C0 \uC54A\uC74C" };
+}
+var spot = (key2) => /^pf/.test(key2) ? "lv" : /\.leak/.test(key2) ? "gnd" : /^b\d+\./.test(key2) ? "tr" : /^(peak|maxkw|meter\.)/.test(key2) ? "mof" : "";
+var heatSpot = (name2) => PLAN.find((p) => p[4].test(name2.toUpperCase()))?.[0] ?? "";
+function plantOf(all, c) {
+  const mine = all.filter((r) => r.customerId === c.id && r.status === "done").sort((a, b) => b.date.localeCompare(a.date) || b.updatedAt.localeCompare(a.updatedAt)), last2 = (m) => mine.find((r) => r.module === m) ?? null;
+  const M = last2("monthly"), H2 = last2("thermal"), Q2 = last2("quality"), more = {}, heat = {}, extra = [];
+  if (M) {
+    const older = mine.filter((r) => r.module === "monthly" && r.id !== M.id && r.date <= M.date);
+    for (const f of check({ rec: M, prev: older[0] ?? null, siblings: older })) {
+      const at = f.key && f.level !== "info" ? spot(f.key) : "";
+      if (at) (more[at] ??= []).push({ state: "warn", name: "\uCE21\uC815\uAC12", text: f.text });
+    }
+  }
+  if (H2) for (const n of ROWS.filter((x) => active(H2, x))) {
+    const l = levelOf(H2, n), g2 = gap(H2, n), fixed = H2.data[`fix.r${n}`] === "1", note2 = (H2.data[`note.r${n}`] ?? "").trim(), t = g2 === null ? "\uC9C1\uC811 \uC801\uC740 \uD310\uC815" : `\uC628\uB3C4\uCC28 ${fmt(g2, 2)} \u2103`;
+    const line = l === null ? { state: "none", name: partOf(H2, n), text: "\uD310\uC815\uD560 \uC628\uB3C4\uAC00 \uC5C6\uC74C" } : l === "\uC774\uC0C1" && fixed ? { state: "ok", name: partOf(H2, n), text: `\uC870\uCE58 \uC644\uB8CC (\uB2F9\uC2DC ${t}, \uC774\uC0C1)` } : { state: l === "\uC774\uC0C1" ? "bad" : l === "\uC694\uC8FC\uC758" ? "warn" : "ok", name: partOf(H2, n), text: `${t}, ${l}${l === "\uC774\uC0C1" && note2 ? `: ${note2}` : ""}` };
+    const at = heatSpot(line.name);
+    if (at) (heat[at] ??= []).push(line);
+    else extra.push(line);
+  }
+  const power = Q2 ? ROWS2.filter((n) => resultOf(Q2, n)).flatMap((n) => judge(Q2, n).map((x) => ({ state: x.level === "\uC801\uD569" ? "ok" : x.level === "\uC694\uC8FC\uC758" ? "warn" : "none", name: `${nameOf(Q2, n)} ${x.label}`, text: `${x.text}, ${x.why ?? x.level}` }))) : [];
+  const low = num(c.volt) !== null && num(c.volt) <= 1e3;
+  const nodes = PLAN.filter(([id, , , keys]) => {
+    if (heat[id] || more[id] || id === "lv") return true;
+    const used2 = M && keys.some((k) => (M.data[k] ?? "").trim() && M.data[k] !== "/"), none = M && keys.every((k) => M.data[k] === "/");
+    if (id === "gen") return !!used2 || !none && (num(c.genKw) ?? 0) > 0;
+    if (id === "pv") return !!used2 || !none && (num(c.solarKw) ?? 0) > 0;
+    return !!used2 || !none && !(low && keys.every((k) => k.startsWith("hv.")));
+  }).map(([id, name2, branch, keys]) => ({ id, name: name2, branch, cells: {
+    state: cell([...more[id] ?? [], ...M ? keys.filter((k) => !(low && k.startsWith("hv.") && !(M.data[k] ?? "").trim())).map((k) => itemLine(M, k)) : [{ state: "none", name: "\uC6D4\uAC04 \uC810\uAC80", text: "\uD655\uC815\uD55C \uAE30\uB85D\uC774 \uC5C6\uC74C" }]]),
+    heat: cell(heat[id] ?? []),
+    power: cell(id === "lv" ? power : [])
+  } }));
+  return { nodes, recs: { state: M, heat: H2, power: Q2 }, extra };
+}
+var SHOW = { bad: ["\uBD80\uC801\uD569", "\u2715"], warn: ["\uC8FC\uC758", "\u25B2"], none: ["\uBBF8\uC810\uAC80", "\u25CB"], ok: ["\uC815\uC0C1", "\u25CF"], unused: ["\uD574\uB2F9 \uC5C6\uC74C", "\u2013"] };
+var LAYERS = [["state", "\uC810\uAC80 \uC0C1\uD0DC", "\uC6D4\uAC04 \uC810\uAC80"], ["heat", "\uC5F4\uD654\uC0C1", "\uC5F4\uD654\uC0C1"], ["power", "\uC804\uC6D0\uD488\uC9C8", "\uC804\uC6D0\uD488\uC9C8"]];
+var mark = (s, l) => `<em class="st ${s}"><i aria-hidden="true">${SHOW[s][1]}</i> ${s === "unused" && l !== "state" ? "\uCE21\uC815 \uC548 \uD568" : SHOW[s][0]}</em>`;
+var lineHtml = (l) => `<li><span>${esc(l.name)}</span><b class="st ${l.state}"><i aria-hidden="true">${SHOW[l.state][1]}</i> ${esc(l.text)}</b></li>`;
+function plantView(list, c, all, pick2, now) {
+  const head = (t) => `<header class="hero small"><h1>\uC124\uBE44</h1><p>${t}</p></header>`;
+  if (!c) return `${head("\uC218\uC6A9\uAC00\uB97C \uB4F1\uB85D\uD558\uBA74 \uC124\uBE44 \uC0C1\uD0DC\uB97C \uBCFC \uC218 \uC788\uC2B5\uB2C8\uB2E4.")}<section><a class="btn" href="#customers">\uC218\uC6A9\uAC00 \uB4F1\uB85D</a></section>`;
+  const p = plantOf(all, c), rec = p.recs[pick2.layer], label = LAYERS.find((l) => l[0] === pick2.layer)[2], count2 = (s) => p.nodes.filter((n) => n.cells[pick2.layer].state === s).length;
+  const ago = rec ? daysBetween(rec.date, now) : 0, todo = LAYERS.flatMap(([l, , t]) => p.nodes.flatMap((n) => n.cells[l].lines.filter((x) => x.state === "bad" || x.state === "warn").map((x) => ({ x, n, l, t })))).sort((a, b) => RANK.indexOf(a.x.state) - RANK.indexOf(b.x.state));
+  return `${head(rec ? `${label} ${esc(rec.date)} \uAE30\uC900${ago > 0 ? ` (${ago}\uC77C \uC804)` : ""}` : `\uD655\uC815\uD55C ${label} \uAE30\uB85D\uC774 \uC544\uC9C1 \uC5C6\uC2B5\uB2C8\uB2E4`)}
+  <section class="cr-top"><label class="fld"><span>\uC218\uC6A9\uAC00</span><i><select id="plantpick">${list.map((x) => `<option value="${esc(x.id)}" ${x.id === c.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></i></label>
+  <div class="seg" role="group" aria-label="\uBCFC \uB0B4\uC6A9">${LAYERS.map(([l, t]) => `<button type="button" data-layer="${l}" aria-pressed="${l === pick2.layer}">${t}</button>`).join("")}</div>
+  <div class="gauge">${["bad", "warn", "ok", "none"].map((s) => `<div><small>${SHOW[s][0]}</small><b class="st ${s}">${count2(s)}</b></div>`).join("")}</div></section>
+  <div class="cr"><section class="flow" aria-label="\uC124\uBE44 \uACC4\uD1B5">${p.nodes.map((n) => {
+    const k = n.cells[pick2.layer], on = pick2.open === n.id;
+    return `<div class="nd ${n.branch ? "br" : ""} ${k.state}"><button type="button" data-node="${n.id}" aria-expanded="${on}"><b>${n.name}</b>${mark(k.state, pick2.layer)}</button>${on ? `<div class="ndx">${k.lines.length ? `<ul>${k.lines.map(lineHtml).join("")}</ul>` : `<p>${rec ? `${label}\uC5D0\uC11C \uC7AC\uC9C0 \uC54A\uC740 \uC124\uBE44\uC785\uB2C8\uB2E4.` : `\uD655\uC815\uD55C ${label} \uAE30\uB85D\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.`}</p>`}${rec && k.lines.length ? `<a href="#form-${esc(rec.id)}">\uC810\uAC80\uD45C \uBCF4\uAE30</a>` : ""}</div>` : ""}</div>`;
+  }).join("")}
+  ${pick2.layer === "heat" && p.extra.length ? `<h3>\uADF8 \uBC16\uC758 \uCE21\uC815 \uBD80\uC704</h3><ul class="xt">${p.extra.map(lineHtml).join("")}</ul>` : ""}</section>
+  <section class="todo"><h2>\uD655\uC778\uD560 \uAC83 <small>${todo.length}\uAC74</small></h2>${todo.map(({ x, n, l, t }) => `<button type="button" class="tk ${x.state}" data-node="${n.id}" data-layer="${l}"><b>${n.name}</b><small>${t} \xB7 ${esc(x.name === "\uCE21\uC815\uAC12" ? x.text : `${x.name}: ${x.text}`)}</small></button>`).join("") || `<p>${LAYERS.some(([l]) => p.recs[l]) ? "\uB9C8\uC9C0\uB9C9 \uC810\uAC80\uC5D0\uC11C \uBD80\uC801\uD569\uC774\uB098 \uC8FC\uC758\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4." : "\uD655\uC815\uD55C \uC810\uAC80 \uAE30\uB85D\uC774 \uC5C6\uC2B5\uB2C8\uB2E4."}</p>`}
+  <p class="hint">\uD655\uC815\uD55C \uB9C8\uC9C0\uB9C9 \uC810\uAC80 \uAE30\uB85D\uC744 \uBCF4\uC5EC \uC90D\uB2C8\uB2E4. \uC2E4\uC2DC\uAC04\uC73C\uB85C \uC7AC\uB294 \uAC12\uC774 \uC544\uB2D9\uB2C8\uB2E4.</p></section></div>`;
+}
 
 // src/modules/monthly/trend.ts
 var tidy2 = (n) => Math.round(n * 1e6) / 1e6;
@@ -1275,22 +1359,22 @@ function dashboard(list, picked, c, recs) {
     ms.some((m) => m.back) && `\uC9C0\uCE68\uC774 \uC904\uC5B4\uB4E0 \uB2EC(${ms.filter((m) => m.back).map((m) => m.ym).join(", ")})\uC740 \uC0AC\uC6A9\uB7C9\uC744 \uACC4\uC0B0\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uC798\uBABB \uC77D\uC5C8\uB294\uC9C0, \uACC4\uB7C9\uAE30\uB97C \uBC14\uAFE8\uB294\uC9C0 \uD655\uC778\uD558\uC138\uC694.`,
     ms.some((m) => m.span > 1) && "\uC810\uAC80\uC774 \uBE60\uC9C4 \uB2EC\uC774 \uC788\uC5B4, \uC5EC\uB7EC \uB2EC \uCE58 \uC0AC\uC6A9\uB7C9\uC740 \uADF8\uB9BC\uC5D0 \uB123\uC9C0 \uC54A\uACE0 \uD45C\uC5D0\uB9CC \uC801\uC5C8\uC2B5\uB2C8\uB2E4."
   ].filter(Boolean);
-  const cell = (v, d = 0) => `<td>${v === null || v === void 0 ? "-" : fmt(v, d)}</td>`;
+  const cell2 = (v, d = 0) => `<td>${v === null || v === void 0 ? "-" : fmt(v, d)}</td>`;
   return `${head}<section><div class="tiles">${tile("\uC720\uD6A8 \uC0AC\uC6A9\uB7C9", used2.length ? `${fmt(used2.reduce((a, m) => a + total(m, P2), 0), 0)} kWh` : "-", used2.length ? `${used2[0].ym} ~ ${used2[used2.length - 1].ym}` : "\uC9C0\uB09C \uC9C0\uCE68\uC774 \uC788\uC5B4\uC57C \uACC4\uC0B0")}${tile("\uAC00\uC7A5 \uB192\uC740 \uCD5C\uB300\uC804\uB825", top ? `${fmt(top.kw)} kW` : "-", top ? `${top.ym}${cap ? ` \xB7 \uC218\uC804\uC6A9\uB7C9\uC758 ${fmt(top.kw / cap * 100, 0)} %` : ""}` : "\uAC12 \uC5C6\uC74C")}${tile("\uCD5C\uADFC \uC5ED\uB960", pf ? `${fmt(pf.pf)} %` : "-", pf ? pf.ym : "\uAC12 \uC5C6\uC74C")}${tile("\uB9C8\uC9C0\uB9C9 \uC810\uAC80", last2.date, `\uBC30\uC728 ${c.mult || "\uBBF8\uB4F1\uB85D"} \xB7 ${c.meter || "\uC885\uB958 \uBBF8\uB4F1\uB85D"}`)}</div>${notes.map((n) => `<p class="find warn">${esc(n)}</p>`).join("")}</section>
   <section class="vizzes">${t.meter ? chart("v-p", "\uB204\uC801 \uC720\uD6A8\uC804\uB825\uB7C9", "\uC9C0\uCE68", ms, cum(P2), "line", { digits: 2 }) + chart("v-q", "\uB204\uC801 \uBB34\uD6A8\uC804\uB825\uB7C9", "\uC9C0\uCE68", ms, cum(Q2), "line", { digits: 2 }) + chart("v-u", "\uC6D4\uBCC4 \uC720\uD6A8 \uC0AC\uC6A9\uB7C9", "kWh", ms, use(P2), "bar", { zero: true }) : chart("v-p", "\uB204\uC801 \uC9C0\uCE68", "\uC9C0\uCE68", ms, cum(t.nos), "line", { digits: 2 })}
   ${chart("v-k", "\uC6D4\uBCC4 \uCD5C\uB300\uC804\uB825", "kW", ms, [{ name: "", color: 6, at: (m) => m.kw }], "bar", { zero: true, digits: 1 })}${chart("v-f", "\uC6D4 \uD3C9\uADE0\uC5ED\uB960", "%", ms, [{ name: "", color: 6, at: (m) => m.pf }], "line", { digits: 1, ref: [STANDARD.powerFactorMinPct, `\uAE30\uC900 ${STANDARD.powerFactorMinPct} %`] })}</section>
-  <section><h2>\uD45C\uB85C \uBCF4\uAE30</h2><div class="scroll"><table><thead><tr><th>\uB2EC</th>${t.nos.map((n) => `<th>${esc(label(n))}<br>\uB204\uC801</th>`).join("")}<th>\uC720\uD6A8 \uC0AC\uC6A9\uB7C9<br>kWh</th><th>\uBB34\uD6A8 \uC0AC\uC6A9\uB7C9<br>kVarh</th><th>\uCD5C\uB300\uC804\uB825<br>kW</th><th>\uC5ED\uB960<br>%</th></tr></thead><tbody>${[...ms].reverse().map((m) => `<tr><th>${m.ym}${m.span > 1 ? `<br><small>${m.span}\uAC1C\uC6D4 \uCE58</small>` : ""}</th>${t.nos.map((n) => cell(m.read[n], 2)).join("")}${cell(total(m, P2))}${cell(total(m, Q2))}${cell(m.kw, 1)}${cell(m.pf, 1)}</tr>`).join("")}</tbody></table></div></section>`;
+  <section><h2>\uD45C\uB85C \uBCF4\uAE30</h2><div class="scroll"><table><thead><tr><th>\uB2EC</th>${t.nos.map((n) => `<th>${esc(label(n))}<br>\uB204\uC801</th>`).join("")}<th>\uC720\uD6A8 \uC0AC\uC6A9\uB7C9<br>kWh</th><th>\uBB34\uD6A8 \uC0AC\uC6A9\uB7C9<br>kVarh</th><th>\uCD5C\uB300\uC804\uB825<br>kW</th><th>\uC5ED\uB960<br>%</th></tr></thead><tbody>${[...ms].reverse().map((m) => `<tr><th>${m.ym}${m.span > 1 ? `<br><small>${m.span}\uAC1C\uC6D4 \uCE58</small>` : ""}</th>${t.nos.map((n) => cell2(m.read[n], 2)).join("")}${cell2(total(m, P2))}${cell2(total(m, Q2))}${cell2(m.kw, 1)}${cell2(m.pf, 1)}</tr>`).join("")}</tbody></table></div></section>`;
 }
 
 // src/version.ts
-var VERSION = "0.12.0";
-var BUILD = 16;
+var VERSION = "0.13.0";
+var BUILD = 17;
 var RELEASED = "2026-12-30";
 var CHANGES = [
-  "\uC571 \uBC30\uACBD\uC5D0 \uC810\uAC80 \uC0AC\uC9C4\uC744 \uB123\uC5C8\uC2B5\uB2C8\uB2E4. \uC810\uAC80 \uC591\uC2DD\uACFC PDF\uB294 \uADF8\uB300\uB85C\uC785\uB2C8\uB2E4",
-  "\uD654\uBA74\uC744 \uB465\uADFC \uCE74\uB4DC\uC640 \uC605\uC740 \uC0C9\uC73C\uB85C \uBD80\uB4DC\uB7FD\uAC8C \uBC14\uAFE8\uC2B5\uB2C8\uB2E4",
-  "\uC0AC\uC6A9 \uC911\uC778 \uC591\uC2DD\uC758 \uBC84\uC804\uC744 \uBAA8\uB4C8 \uD654\uBA74\uACFC \uC810\uAC80 \uC591\uC2DD \uC544\uB798\uCABD\uC5D0 \uD45C\uAE30\uD569\uB2C8\uB2E4",
-  "\uBC31\uC5C5 \uD30C\uC77C\uC5D0 \uBE44\uBC00\uBC88\uD638\uB97C \uAC78 \uC218 \uC788\uC2B5\uB2C8\uB2E4"
+  "\uC124\uBE44 \uD654\uBA74\uC744 \uC0C8\uB85C \uB9CC\uB4E4\uC5C8\uC2B5\uB2C8\uB2E4. \uC124\uBE44\uB97C \uB204\uB974\uBA74 \uB9C8\uC9C0\uB9C9 \uC810\uAC80 \uACB0\uACFC\uAC00 \uB098\uC635\uB2C8\uB2E4",
+  "\uC810\uAC80 \uC0C1\uD0DC, \uC5F4\uD654\uC0C1, \uC804\uC6D0\uD488\uC9C8\uB85C \uBC14\uAFD4 \uBCFC \uC218 \uC788\uC2B5\uB2C8\uB2E4",
+  "\uBD80\uC801\uD569\uACFC \uC8FC\uC758\uB9CC \uBAA8\uC544 \uBCF4\uC5EC \uC8FC\uACE0, \uB204\uB974\uBA74 \uADF8 \uC124\uBE44\uB85C \uC774\uB3D9\uD569\uB2C8\uB2E4",
+  "\uC124\uBE44 \uD654\uBA74\uB9CC \uC5B4\uB450\uC6B4 \uAD00\uC81C \uD1A4\uC774\uACE0, \uC810\uAC80 \uC785\uB825\uACFC \uC591\uC2DD\uC740 \uADF8\uB300\uB85C\uC785\uB2C8\uB2E4"
 ];
 
 // src/core/history.ts
@@ -1988,12 +2072,12 @@ function applyScan(rec, r, mod) {
   for (const k of ["no", "volt", "kw", "genKw", "solarKw"]) if (r.customer[k]?.trim()) c[k] = r.customer[k];
   if (r.customer.banks?.length) c.banks = structuredClone(r.customer.banks);
   const next = { ...rec, customer: c, date: r.date || rec.date, data: { ...rec.data, ...r.data } };
-  const html = mod.view({ rec: next, prev: null, siblings: [] }), ok = fields(html), mark = picks(html), dropped = [], todo = [];
+  const html = mod.view({ rec: next, prev: null, siblings: [] }), ok = fields(html), mark2 = picks(html), dropped = [], todo = [];
   next.data = { ...rec.data };
   for (const [k, v] of Object.entries(r.data)) {
     const t = v.trim();
     if (!t) continue;
-    if (!ok.has(k) || mark.has(k) && !["\u25CB", "\xD7", "/"].includes(t)) {
+    if (!ok.has(k) || mark2.has(k) && !["\u25CB", "\xD7", "/"].includes(t)) {
       dropped.push(k);
       continue;
     }
@@ -2474,6 +2558,9 @@ var modulesView = () => `<header class="hero small"><h1>\uC810\uAC80 \uBAA8\uB4C
   ${driveHtml(true)}${whereHtml()}<section><h2>\uBC31\uC5C5\uACFC \uC62E\uAE30\uAE30</h2><p>\uD734\uB300\uD3F0\uC744 \uBC14\uAFB8\uAC70\uB098 \uC783\uC5B4\uBC84\uB9B4 \uB54C\uB97C \uB300\uBE44\uD574 \uD55C \uB2EC\uC5D0 \uD55C \uBC88 \uBC31\uC5C5 \uD30C\uC77C\uC744 \uB9CC\uB4E4\uC5B4 \uB450\uC138\uC694. \uB2E4\uB978 \uAE30\uAE30\uB85C \uC62E\uAE38 \uB54C\uB294 \uADF8 \uAE30\uAE30\uC5D0\uC11C "\uBC31\uC5C5 \uAC00\uC838\uC624\uAE30"\uB97C \uB204\uB985\uB2C8\uB2E4.</p><p class="hint">${local.get("esi.backup") ? `\uB9C8\uC9C0\uB9C9 \uBC31\uC5C5: ${esc(local.get("esi.backup"))}` : "\uC774 \uAE30\uAE30\uC5D0\uC11C \uB9CC\uB4E0 \uBC31\uC5C5\uC774 \uC544\uC9C1 \uC5C6\uC2B5\uB2C8\uB2E4."}</p>${sealed ? `<form id="unlock" novalidate><p><b>\uC7A0\uAE34 \uBC31\uC5C5 \uD30C\uC77C\uC785\uB2C8\uB2E4.</b> \uB9CC\uB4E4 \uB54C \uC815\uD55C \uBE44\uBC00\uBC88\uD638\uB97C \uC801\uC73C\uC138\uC694.</p><label class="fld"><span>\uBC31\uC5C5 \uBE44\uBC00\uBC88\uD638</span><i><input id="u-pw" type="password" data-hold autocomplete="off"></i></label><div class="acts"><button type="button" class="btn line" id="unlockno">\uCDE8\uC18C</button><button class="btn">\uC5F4\uC5B4\uC11C \uAC00\uC838\uC624\uAE30</button></div></form>` : `<div class="grid"><label class="fld"><span>\uBC31\uC5C5 \uBE44\uBC00\uBC88\uD638 (${MIN_PASSWORD}\uC790 \uC774\uC0C1, \uC120\uD0DD)</span><i><input id="b-pw" type="password" data-hold autocomplete="new-password"></i></label><label class="fld"><span>\uBE44\uBC00\uBC88\uD638 \uD55C \uBC88 \uB354</span><i><input id="b-pw2" type="password" data-hold autocomplete="new-password"></i></label></div><p class="hint">\uBE44\uBC00\uBC88\uD638\uB97C \uBE44\uC6B0\uBA74 \uD30C\uC77C\uC744 \uBC1B\uC740 \uC0AC\uB78C\uC740 \uB204\uAD6C\uB098 \uC0C1\uD638, \uC774\uBA54\uC77C, \uC11C\uBA85\uC744 \uBCFC \uC218 \uC788\uC2B5\uB2C8\uB2E4. <b>\uBE44\uBC00\uBC88\uD638\uB97C \uC78A\uC73C\uBA74 \uC544\uBB34\uB3C4 \uC5F4 \uC218 \uC5C6\uC73C\uB2C8</b> \uB530\uB85C \uC801\uC5B4 \uB450\uC138\uC694.</p>`}<div class="acts"${sealed ? " hidden" : ""}><button type="button" class="btn" id="export" hidden>\uBC31\uC5C5 \uD30C\uC77C \uB9CC\uB4E4\uAE30</button><button type="button" class="btn line" id="import">\uBC31\uC5C5 \uAC00\uC838\uC624\uAE30</button><input id="backup" type="file" accept=".json,application/json" hidden></div></section>
   ${wipeHtml()}<section><h2>\uBC84\uC804 \uC815\uBCF4</h2><p><b>${VERSION}</b> (\uBC88\uD638 ${BUILD}) \xB7 ${RELEASED}</p><ul>${CHANGES.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>`;
 var dashPick = "";
+var plantId = "";
+var plantPick = { layer: "state", open: "" };
+var plantCustomer = () => customers.find((c) => c.id === plantId) ?? customers.find((c) => inspections.some((r) => r.customerId === c.id && r.status === "done")) ?? customers[0] ?? null;
 function metersView() {
   const has2 = (id) => inspections.some((r) => r.customerId === id && r.module === "monthly" && r.status === "done");
   const pick2 = dashPick === SIM || customers.some((c) => c.id === dashPick) ? dashPick : customers.find((c) => has2(c.id))?.id ?? customers[0]?.id ?? SIM;
@@ -2502,7 +2589,8 @@ function render() {
   const [v, id] = route();
   if (!loaded.customers || !loaded.inspections) return;
   if (v !== "rec" && edit) void saveDraft();
-  main.innerHTML = v === "rec" ? recordView(id) : v === "form" ? formView(id) : v === "mail" ? mailView(id) : v === "defects" ? defectsView() : v === "customers" ? customersView() : v === "modules" ? modulesView() : v === "scan" ? scanView() : v === "meters" ? metersView() : home();
+  main.innerHTML = v === "rec" ? recordView(id) : v === "form" ? formView(id) : v === "mail" ? mailView(id) : v === "defects" ? defectsView() : v === "customers" ? customersView() : v === "modules" ? modulesView() : v === "scan" ? scanView() : v === "meters" ? metersView() : v === "plant" ? plantView(customers, plantCustomer(), inspections, plantPick, today()) : home();
+  document.documentElement.dataset["view"] = v;
   document.querySelectorAll("nav a").forEach((a) => a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + (["rec", "form", "mail", "scan"].includes(v) ? "home" : v)));
   if (v === "rec" && edit) {
     refresh();
@@ -2984,6 +3072,15 @@ main.addEventListener("click", async (ev) => {
     }
     return;
   }
+  if (d["layer"] || d["node"]) {
+    const jump2 = !!(d["layer"] && d["node"]), same = !jump2 && plantPick.open === d["node"];
+    plantPick = { layer: d["layer"] ?? plantPick.layer, open: d["node"] ? same ? "" : d["node"] : plantPick.open };
+    render();
+    const back = $(d["node"] ? `.flow [data-node="${d["node"]}"]` : `.seg [data-layer="${d["layer"]}"]`);
+    back?.focus({ preventScroll: !jump2 });
+    if (jump2) back?.scrollIntoView({ block: "center" });
+    return;
+  }
   if (d["drive"] === "go") {
     b.disabled = true;
     return void driveGo();
@@ -3029,6 +3126,13 @@ main.addEventListener("click", async (ev) => {
 });
 main.addEventListener("change", async (ev) => {
   const t = ev.target;
+  if (t.id === "plantpick") {
+    plantId = t.value;
+    plantPick = { ...plantPick, open: "" };
+    render();
+    $("#plantpick")?.focus();
+    return;
+  }
   if (t.id === "dashpick") {
     dashPick = t.value;
     render();
