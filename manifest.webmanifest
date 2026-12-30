@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "전기설비 점검",
+  "short_name": "전기점검",
+  "description": "전기설비 점검기록을 휴대폰에서 적고 PDF로 만드는 프로그램",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fffef6",
+  "theme_color": "#f8e572",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
