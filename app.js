@@ -1366,14 +1366,110 @@ function dashboard(list, picked, c, recs) {
   <section><h2>\uD45C\uB85C \uBCF4\uAE30</h2><div class="scroll"><table><thead><tr><th>\uB2EC</th>${t.nos.map((n) => `<th>${esc(label(n))}<br>\uB204\uC801</th>`).join("")}<th>\uC720\uD6A8 \uC0AC\uC6A9\uB7C9<br>kWh</th><th>\uBB34\uD6A8 \uC0AC\uC6A9\uB7C9<br>kVarh</th><th>\uCD5C\uB300\uC804\uB825<br>kW</th><th>\uC5ED\uB960<br>%</th></tr></thead><tbody>${[...ms].reverse().map((m) => `<tr><th>${m.ym}${m.span > 1 ? `<br><small>${m.span}\uAC1C\uC6D4 \uCE58</small>` : ""}</th>${t.nos.map((n) => cell2(m.read[n], 2)).join("")}${cell2(total(m, P2))}${cell2(total(m, Q2))}${cell2(m.kw, 1)}${cell2(m.pf, 1)}</tr>`).join("")}</tbody></table></div></section>`;
 }
 
+// src/modules/specs.ts
+var HISTORY = (no) => [["2.0", "2026-12-30", `\uCD5C\uCD08 \uC591\uC2DD\uC758 \uCE78\uC744 \uBAA8\uB450 \uB450\uACE0, \uACE0\uC2DC \uBCC4\uC9C0 ${no}\uD638\uC5D0 \uC788\uB358 \uCE78\uC744 \uB354\uD568`], ["1.0", "\uC571 \uC774\uC804", "\uCD5C\uCD08 \uC885\uC774 \uC591\uC2DD"]];
+var J = (no, part) => `\uACE0\uC2DC \uBCC4\uC9C0 ${no}\uD638 ${part}`;
+var SPECS = {
+  monthly: {
+    added: [
+      ["\uC810\uAC80\uC885\uBCC4\uACFC \uC810\uAC80\uD69F\uC218", "\uC5B4\uB5A4 \uC810\uAC80\uC778\uC9C0, \uC774\uB2EC \uBA87 \uBC88\uC9F8 \uBC29\uBB38\uC778\uC9C0 \uB0A8\uAE41\uB2C8\uB2E4.", J("1", "\uAE30\uBCF8\uC0AC\uD56D, \uC81C4\uC870")],
+      ["\uBC1C\uC804\uC804\uC555", "\uBC1C\uC804 \uC6A9\uB7C9\uACFC \uD568\uAED8 \uC801\uC2B5\uB2C8\uB2E4.", J("1", "\uAE30\uBCF8\uC0AC\uD56D")],
+      ["\uC124\uBE44\uBCC4 \uC99D, \uAC10, \uBD80\uC801\uD569 \uC218\uB7C9, \uC218\uB7C9", "\uC124\uBE44\uAC00 \uBA87 \uAC1C\uC774\uACE0 \uBA87 \uAC1C\uAC00 \uBD80\uC801\uD569\uC778\uC9C0 \uB0A8\uAE41\uB2C8\uB2E4.", J("1", "\uC810\uAC80\uB0B4\uC5ED")],
+      ["\uC800\uC555\uC124\uBE44: \uB204\uC804\uCC28\uB2E8\uAE30", "\uAC10\uC804\uC744 \uB9C9\uB294 \uC7A5\uCE58\uC778\uB370 \uD310\uC815\uD560 \uCE78\uC774 \uC5C6\uC5C8\uC2B5\uB2C8\uB2E4.", J("1", "\uC800\uC555\uC124\uBE44")],
+      ["\uC800\uC555\uC124\uBE44: \uAC1C\uD3D0\uAE30", "\uBCC4\uC9C0\uC5D0 \uC788\uB294 \uD56D\uBAA9\uC785\uB2C8\uB2E4.", J("1", "\uC800\uC555\uC124\uBE44")],
+      ["\uD2B9\uACE0(\uACE0\uC555): \uCC28\uB2E8\uAE30\uB958", "\uD2B9\uACE0\uC555 \uCC28\uB2E8\uAE30(VCB \uB4F1)\uB97C \uD310\uC815\uD560 \uCE78\uC774 \uC5C6\uC5C8\uC2B5\uB2C8\uB2E4.", J("1", "\uD2B9\uACE0(\uACE0\uC555)\uC124\uBE44")],
+      ["\uD2B9\uACE0(\uACE0\uC555): \uBCF4\uD638\uC124\uBE44", "\uBCC4\uC9C0\uC5D0 \uC788\uB294 \uD56D\uBAA9\uC785\uB2C8\uB2E4.", J("1", "\uD2B9\uACE0(\uACE0\uC555)\uC124\uBE44")],
+      ["\uD2B9\uACE0(\uACE0\uC555): \uBD80\uD558\uC124\uBE44", "\uC800\uC555 \uCABD\uC5D0\uB9CC \uC788\uC5C8\uC2B5\uB2C8\uB2E4.", J("1", "\uD2B9\uACE0(\uACE0\uC555)\uC124\uBE44")],
+      ["\uBC1C\uC804\uC124\uBE44: \uCC28\uB2E8\uC7A5\uCE58", "\uBCC4\uC9C0\uC5D0 \uC788\uB294 \uD56D\uBAA9\uC785\uB2C8\uB2E4.", J("1", "\uBC1C\uC804\uC124\uBE44")],
+      ["\uC5ED\uB960 \uC8FC\uAC04, \uC2EC\uC57C", "\uCD5C\uCD08\uC758 \uC5ED\uB960 \uD55C \uCE78\uC740 \uADF8\uB300\uB85C \uB450\uACE0 \uB450 \uCE78\uC744 \uB354\uD588\uC2B5\uB2C8\uB2E4.", J("1", "\uCE21\uC815\uB780")],
+      ["\uCD5C\uB300\uC804\uB825\uC758 \uC9C0\uCE68\uACFC \uBC30\uC728", "\uB2F9\uC6D4\uCD5C\uB300\uC804\uB825\uC744 \uC5B4\uB5BB\uAC8C \uACC4\uC0B0\uD588\uB294\uC9C0 \uB2E4\uC2DC \uD655\uC778\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.", J("1", "\uCE21\uC815\uB780")],
+      ["\uACC4\uB7C9\uAE30 \uBC88\uD638\uC758 \uC774\uB984\uACFC \uC0AC\uC6A9\uB7C9", "\uACC4\uB7C9\uAE30 \uC885\uB958\uB97C \uB4F1\uB85D\uD55C \uC218\uC6A9\uAC00\uB294 \uBC88\uD638 \uC606\uC5D0 \uC774\uB984\uC774 \uB098\uC635\uB2C8\uB2E4.", J("1", "\uCE21\uC815\uB780")],
+      ["\uC138 \uBC88\uC9F8 \uBC45\uD06C", "\uCD5C\uCD08 \uC591\uC2DD\uC740 \uB450 \uACF3\uAE4C\uC9C0\uC600\uC2B5\uB2C8\uB2E4.", J("1", "\uCE21\uC815\uB780")],
+      ["\uB204\uC124\uC804\uB958\uC758 \uC0C1\uBCC4 \uCE78 \uC774\uB984", "\uC0C1\uB9C8\uB2E4 \uB530\uB85C \uC801\uC2B5\uB2C8\uB2E4. \uD558\uB098\uB85C \uC801\uC740 \uC608\uC804 \uAE30\uB85D\uC740 \uADF8\uB300\uB85C \uBCF4\uC785\uB2C8\uB2E4.", J("1", "\uCE21\uC815\uB780")],
+      ["\uBD80\uC801\uD569 \uB0B4\uC6A9\uACFC \uC870\uCE58 \uB0B4\uC6A9, \uC644\uB8CC\uC77C", "\uCC98\uB9AC\uD588\uB294\uC9C0 \uBC14\uB85C \uC54C \uC218 \uC788\uAC8C \uB098\uB234\uC2B5\uB2C8\uB2E4.", "\uAC1C\uC120 \uAD8C\uACE0(\uC81C8\uC870)"],
+      ["\uC815\uC804 \uC791\uC5C5 \uC548\uB0B4 \uBB38\uAD6C", "\uAC1C\xB7\uBCF4\uC218 \uC791\uC5C5\uC740 \uC815\uC804\uC0C1\uD0DC\uC5D0\uC11C \uD558\uB3C4\uB85D \uC54C\uB9BD\uB2C8\uB2E4.", J("1", "\uC885\uD569\uC758\uACAC")],
+      ["\uC810\uAC80\uB2F4\uB2F9\uC790 \uC774\uB984", "\uC548\uC804\uAD00\uB9AC\uC790\uC640 \uC2E4\uC81C \uC810\uAC80\uC790\uAC00 \uB2E4\uB97C \uB54C \uC801\uC2B5\uB2C8\uB2E4.", J("1", "\uD655\uC778\uB780, \uC81C6\uC870")]
+    ],
+    changed: [
+      ["\uC0C1 \uD45C\uAE30: R, S, T \u2192 L1, L2, L3", "\uD604\uC7A5 \uB2F4\uB2F9\uC790\uC758 \uC694\uCCAD\uC73C\uB85C \uBC14\uAFE8\uC2B5\uB2C8\uB2E4. \uC608\uC804 \uAE30\uB85D\uC758 \uAC12\uC740 \uADF8\uB300\uB85C \uC774\uC5B4\uC9D1\uB2C8\uB2E4.", "\uD604\uC7A5 \uC694\uCCAD"],
+      ["\uC219\uC9C0\uC0AC\uD56D \uBB38\uAD6C", '\uC61B \uC6A9\uC5B4\uC778 "3\uC885 \uC811\uC9C0\uACF5\uC0AC"\uB97C "\uC811\uC9C0\uACF5\uC0AC"\uB85C, \uC624\uD0C0 "\uCC28\uB2E8\uAC00"\uB97C "\uCC28\uB2E8\uAE30"\uB85C \uACE0\uCE58\uACE0 \uBB38\uC7A5\uC744 \uB2E4\uB4EC\uC5C8\uC2B5\uB2C8\uB2E4.', "KEC 140, \uC624\uD0C0"]
+    ],
+    kept: "\uACB0\uC7AC\uB780, \u5B89\u5168\u7B2C\u4E00, \uC124\uBE44 \uD310\uC815 \uD56D\uBAA9, \uC5ED\uB960, \uB2F9\uC6D4\uCD5C\uB300\uC804\uB825, \uACC4\uB7C9\uAE30 4~8\uBC88, BANK1\uACFC BANK2, \uC810\uAC80\uACB0\uACFC, \uC11C\uBA85\uB780",
+    rules: [
+      ["\uC124\uBE44 \uD310\uC815", "\u25CB \uC801\uD569, \xD7 \uBD80\uC801\uD569, / \uD574\uB2F9\uC5C6\uC74C"],
+      ["\uC804\uB958 \uBD88\uD3C9\uD615\uB960", `${STANDARD.unbalanceMaxPct} %\uB97C \uB118\uC73C\uBA74 \uC54C\uB9BC (\uBCC4\uC9C0 8\uD638\uC758 \uAE30\uC900\uC744 \uCC38\uACE0\uB85C \uC500)`],
+      ["\uC5ED\uB960", `${STANDARD.powerFactorMinPct} % \uBBF8\uB9CC\uC774\uBA74 \uC54C\uB9BC (\uBCC4\uC9C0 8\uD638\uC758 \uAE30\uC900\uC744 \uCC38\uACE0\uB85C \uC500)`],
+      ["\uB204\uC124\uC804\uB958", `${STANDARD.leakMaxMa} mA\uB97C \uB118\uC73C\uBA74 \uC54C\uB9BC. \uC774 \uAE30\uC900\uC740 \uC800\uD56D\uC131 \uB204\uC124\uC804\uB958\uC5D0 \uC4F0\uB294 \uAC12\uC774\uB77C \uCE21\uC815 \uBC29\uBC95\uC744 \uD568\uAED8 \uD655\uC778\uD574\uC57C \uD568 (\uBCC4\uC9C0 2\uD638)`]
+    ],
+    history: [...HISTORY("1")]
+  },
+  thermal: {
+    added: [
+      ["\uBD84\uAE30, \uBC18\uAE30, \uC5F0\uCC28 \uC120\uD0DD", "\uBD84\uAE30\uB85C \uACE0\uC815\uB418\uC5B4 \uC788\uC5C8\uC2B5\uB2C8\uB2E4.", J("7", "\uC81C\uBAA9")],
+      ["\uCE21\uC815\uC790 \uC11C\uBA85", "\uC804\uAE30\uC548\uC804\uAD00\uB9AC\uC790\uC640 \uC810\uAC80\uC790\uAC00 \uAC19\uC73C\uBA74 \uC0DD\uB7B5\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.", J("7", "\uC81C6\uC870")],
+      ["\uC0AC\uC6A9\uC804\uC555", "\uBCC4\uC9C0\uC5D0 \uC788\uB294 \uD56D\uBAA9\uC785\uB2C8\uB2E4.", J("7", "\uAE30\uBCF8\uB780")],
+      ["\uCE21\uC815\uC870\uAC74(\uBD80\uD558\uC804\uB958, \uC678\uAE30\uC628\uB3C4, \uBC29\uC0AC\uC728)", "\uBD80\uD558\uAC00 \uC791\uC73C\uBA74 \uC774\uC0C1\uC774 \uC788\uC5B4\uB3C4 \uC628\uB3C4\uAC00 \uB0AE\uAC8C \uB098\uC62C \uC218 \uC788\uC5B4 \uC870\uAC74\uC744 \uB0A8\uAE41\uB2C8\uB2E4.", J("7", "\uAE30\uBCF8\uB780")],
+      ["\uC138 \uC9C0\uC810 \uC628\uB3C4(Point 1, 2, 3)", "\uAC19\uC740 \uBD80\uC704\uC758 \uC138 \uC9C0\uC810\uC744 \uBE44\uAD50\uD574\uC57C \uD310\uC815\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uC628\uB3C4 \uBC94\uC704 \uCE78\uB3C4 \uADF8\uB300\uB85C \uC788\uC2B5\uB2C8\uB2E4.", J("7", "\uBD80\uC704\uBCC4 \uCE21\uC815\uC628\uB3C4")],
+      ["\uC628\uB3C4\uCC28", "\uD310\uC815\uC5D0 \uC4F0\uB294 \uAC12\uC778\uB370 \uCE78\uC774 \uC5C6\uC5C8\uC2B5\uB2C8\uB2E4.", J("7", "\uC628\uB3C4\uCC28")],
+      ["\uC0AC\uC9C4\uB9C8\uB2E4 \uCE21\uC815\uBD80\uC704\uC640 \uC0AC\uC9C4\uBC88\uD638", "\uC628\uB3C4\uC640 \uC0AC\uC9C4\uC744 \uC5F0\uACB0\uD569\uB2C8\uB2E4.", J("7", "Thermographic")]
+    ],
+    changed: [
+      ["\uCE21\uC815\uBD80\uC704\uB97C \uD55C \uC904\uC5D0 \uD558\uB098\uC529", "\uC5EC\uB7EC \uC124\uBE44\uB97C \uD55C \uC904\uC5D0 \uBB36\uC73C\uBA74 \uC5B4\uB290 \uC124\uBE44\uAC00 \uB728\uAC70\uC6B4\uC9C0 \uC54C \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.", J("7", "\uBD80\uC704\uBCC4 \uCE21\uC815\uC628\uB3C4")],
+      ["\uD310\uC815\uC744 \uC815\uC0C1, \uC694\uC8FC\uC758, \uC774\uC0C1\uC73C\uB85C", "\uC801\uD569\uB9CC \uC801\uC73C\uBA74 \uC694\uC8FC\uC758\uAC00 \uB4DC\uB7EC\uB098\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uC608\uC804\uC5D0 \uC801\uC740 \uD310\uC815\uC740 \uC801\uD78C \uADF8\uB300\uB85C \uBCF4\uC785\uB2C8\uB2E4.", J("7", "\uD310\uC815\uAE30\uC900")],
+      ["\uC815\uC0C1 \uAE30\uC900: 5 \u2103 \uBBF8\uB9CC \u2192 5 \u2103 \uC774\uD558", "\uC815\uD655\uD788 5 \u2103\uC77C \uB54C \uACE0\uC2DC\uC640 \uD310\uC815\uC774 \uB2EC\uB790\uC2B5\uB2C8\uB2E4.", J("7", "\uD310\uC815\uAE30\uC900")],
+      ["\uD310\uC815\uBC29\uBC95\uC744 \uBBF8\uB9AC \uC778\uC1C4", '\uBE44\uC5B4 \uC788\uB294 \uC77C\uC774 \uC5C6\uB3C4\uB85D "3\uC0C1 \uBE44\uAD50\uBC95"\uC744 \uB123\uC5C8\uC2B5\uB2C8\uB2E4.', "\uAC1C\uC120 \uAD8C\uACE0"],
+      ["\uC628\uB3C4\uD328\uD134\uBC95\uC744 \uCC38\uACE0\uB85C \uD45C\uC2DC", "\uBCC4\uC9C0 7\uD638\uC5D0 \uC5C6\uB294 \uAE30\uC900\uC774\uB77C \uACE0\uC2DC \uD310\uC815\uACFC \uB098\uB234\uC2B5\uB2C8\uB2E4.", "\uAC1C\uC120 \uAD8C\uACE0"]
+    ],
+    kept: "\uC0C1\uD638, \uAD6C\uBD84, \uCE21\uC815\uC7A5\uBE44, \uCE21\uC815\uB300\uC0C1, \uCE21\uC815\uBD80\uC704 10\uC904, \uC628\uB3C4 \uBC94\uC704, \uD310\uC815, \uC2E4\uD654\uC0C1\uACFC \uC5F4\uD654\uC0C1 \uC0AC\uC9C4, \uC0AC\uC9C4 \uC7A5\uC758 \uCE21\uC815\uAC12, \uC885\uD569\uC758\uACAC, \uC628\uB3C4\uD328\uD134\uBC95",
+    rules: [
+      ["\uC815\uC0C1", `\uC628\uB3C4\uCC28 ${STANDARD.thermalNormalMaxC} \u2103 \uC774\uD558`],
+      ["\uC694\uC8FC\uC758", `\uC628\uB3C4\uCC28 ${STANDARD.thermalNormalMaxC} \u2103 \uCD08\uACFC, ${STANDARD.thermalBadMinC} \u2103 \uBBF8\uB9CC`],
+      ["\uC774\uC0C1", `\uC628\uB3C4\uCC28 ${STANDARD.thermalBadMinC} \u2103 \uC774\uC0C1. \uBCC4\uC9C0\uC5D0\uC11C ${STANDARD.thermalBadMinC} \u2103\uB294 \uC694\uC8FC\uC758\uC640 \uC774\uC0C1\uC5D0 \uBAA8\uB450 \uAC78\uB824 \uC548\uC804\uD55C \uCABD\uC73C\uB85C \uBD04`],
+      ["\uD310\uC815 \uBABB \uD568", "\uC628\uB3C4\uB97C \uBC94\uC704\uB85C\uB9CC \uC801\uC740 \uACBD\uC6B0"]
+    ],
+    history: [...HISTORY("7")]
+  },
+  quality: {
+    added: [
+      ["\uCE21\uC815\uC790\uC640 \uC11C\uBA85", "\uC804\uAE30\uC548\uC804\uAD00\uB9AC\uC790\uC640 \uC810\uAC80\uC790\uAC00 \uAC19\uC73C\uBA74 \uC11C\uBA85\uC740 \uC0DD\uB7B5\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.", J("8", "\uC81C6\uC870")],
+      ["\uB124 \uACF3\uAE4C\uC9C0 \uAE30\uB85D", "\uCD5C\uCD08 \uC591\uC2DD\uC740 \uD55C \uACF3\uB9CC \uC801\uC5C8\uC2B5\uB2C8\uB2E4.", J("8", "\uCE21\uC815\uB780")],
+      ["\uC7AC\uCE21\uC815 \uC608\uC815\uC77C\uACFC \uACB0\uACFC", "\uCE21\uC815\uC5D0 \uC2E4\uD328\uD55C \uAE30\uB85D\uC774 \uADF8\uB300\uB85C \uB05D\uB098\uC9C0 \uC54A\uAC8C \uD569\uB2C8\uB2E4.", "\uAC1C\uC120 \uAD8C\uACE0"]
+    ],
+    changed: [
+      ["NaN\uC740 \uC694\uC8FC\uC758\uAC00 \uC544\uB2C8\uB77C \uC7AC\uCE21\uC815", "NaN\uC740 \uACC4\uC0B0\uD558\uC9C0 \uBABB\uD588\uB2E4\uB294 \uB73B\uC774\uB77C \uAE30\uC900\uACFC \uBE44\uAD50\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.", J("8", "\uD310\uC815\uAE30\uC900, \uC81C6\uC870")],
+      ['THD\uC5D0 "\uD544\uC694\uC2DC" \uD45C\uC2DC', "\uC7AC\uC9C0 \uC54A\uC740 \uBE48\uCE78\uC774 \uB204\uB77D\uC73C\uB85C \uBCF4\uC774\uC9C0 \uC54A\uAC8C \uD569\uB2C8\uB2E4.", J("8", "\uBE44\uACE0")],
+      ["\uACE0\uC870\uD30C(IEEE 519)\uB97C \uCC38\uACE0\uB85C \uBD84\uB9AC", "\uACE0\uC2DC\uC758 \uD310\uC815 \uD56D\uBAA9\uC740 \uBD88\uD3C9\uD615\uB960, \uC5ED\uB960, \uC804\uB825 \uC138 \uAC00\uC9C0\uC785\uB2C8\uB2E4. \uAE30\uC900\uD45C\uB294 \uADF8\uB300\uB85C \uB0A8\uACBC\uC2B5\uB2C8\uB2E4.", J("8", "\uD310\uC815\uAE30\uC900")]
+    ],
+    kept: "\uBA85\uCE6D \uBC0F \uC6A9\uB7C9, \uCD5C\uB300\uC804\uB825, \uC5ED\uB960, \uC804\uC555\uACFC \uC804\uB958, THD, \uBD88\uD3C9\uD615\uB960, \uACB0\uACFC, \uC885\uD569 \uC758\uACAC, IEEE 519 \uAE30\uC900\uD45C",
+    rules: [
+      ["\uC804\uB958 \uBD88\uD3C9\uD615\uB960", `${STANDARD.unbalanceMaxPct} % \uC774\uD558 \uC801\uD569, \uCD08\uACFC \uC694\uC8FC\uC758`],
+      ["\uC5ED\uB960", `${STANDARD.powerFactorMinPct} % \uC774\uC0C1 \uC801\uD569, \uBBF8\uB9CC \uC694\uC8FC\uC758`],
+      ["\uC804\uB825", "\uC124\uBE44\uC6A9\uB7C9 \uC774\uD558 \uC801\uD569, \uCD08\uACFC \uC694\uC8FC\uC758"],
+      ["\uC7AC\uCE21\uC815", "\uBE48\uCE78, NaN \uB4F1 \uC22B\uC790\uAC00 \uC544\uB2CC \uAC12"]
+    ],
+    history: [...HISTORY("8")]
+  }
+};
+function specView(m, rec) {
+  const s = SPECS[m.id], notes = (l) => l.map(([t, w, b]) => `<li><b>${esc(t)}</b><span>${esc(w)}</span><small>${esc(b)}</small></li>`).join(""), pairs = (l) => `<dl class="spec">${l.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
+  const was = rec?.formVer, at = rec ? [["\uC810\uAC80\uC77C", rec.date], ["\uC791\uC131\uD560 \uB54C\uC758 \uC591\uC2DD", was ?? "\uB0A8\uC544 \uC788\uC9C0 \uC54A\uC74C (\uC591\uC2DD \uBC84\uC804\uC744 \uC801\uAE30 \uC804\uC758 \uAE30\uB85D)"], ["\uC9C0\uAE08 \uCD9C\uB825\uB418\uB294 \uC591\uC2DD", m.version.ver], [rec.status === "done" ? "\uD655\uC815\uD560 \uB54C\uC758 \uAE30\uC900" : "\uC801\uC6A9 \uC911\uC778 \uAE30\uC900", rec.standard || "\uB0A8\uC544 \uC788\uC9C0 \uC54A\uC74C"]] : [];
+  return `<header class="hero small"><a href="#${rec ? `form-${esc(rec.id)}` : "modules-set"}">${rec ? "\uC591\uC2DD" : "\uAD00\uB9AC"}</a><h1>${esc(m.title)} \uC591\uC2DD \uC815\uBCF4</h1><p>\uC591\uC2DD ${esc(m.version.ver)} \xB7 ${esc(m.version.date)} \uC801\uC6A9</p></header>
+  ${rec ? `<section><h2>\uC774 \uAE30\uB85D\uC5D0 \uC801\uC6A9\uB41C \uC591\uC2DD</h2><p>${esc(rec.customer.name)}</p>${pairs(at)}${was && was !== m.version.ver ? `<p class="find info">\uC791\uC131\uD55C \uB4A4\uC5D0 \uC591\uC2DD\uC774 \uBC14\uB00C\uC5C8\uC2B5\uB2C8\uB2E4. \uC801\uC740 \uAC12\uC740 \uADF8\uB300\uB85C\uC774\uACE0, \uCD9C\uB825\uC740 \uC591\uC2DD ${esc(m.version.ver)}\uB85C \uD569\uB2C8\uB2E4.</p>` : ""}</section>` : ""}
+  <section><h2>\uC9C0\uAE08 \uC591\uC2DD</h2>${pairs([["\uBC84\uC804", m.version.ver], ["\uC801\uC6A9\uC77C", m.version.date], ["\uC810\uAC80 \uC8FC\uAE30", m.period], ["\uACE0\uC2DC \uC11C\uC2DD", m.form], ["\uD310\uC815 \uAE30\uC900", STANDARD.id]])}</section>
+  <section><h2>\uD310\uC815 \uAE30\uC900</h2>${pairs(s.rules)}</section>
+  <section><h2>\uB354\uD55C \uCE78 ${s.added.length}\uAC1C</h2><p class="hint">\uCD5C\uCD08 \uC885\uC774 \uC591\uC2DD\uC5D0 \uC5C6\uB358 \uCE78\uC785\uB2C8\uB2E4.</p><ul class="notes">${notes(s.added)}</ul></section>
+  <section><h2>\uACE0\uCE5C \uB0B4\uC6A9 ${s.changed.length}\uAC1C</h2><ul class="notes">${notes(s.changed)}</ul></section>
+  <section><h2>\uADF8\uB300\uB85C \uB454 \uCE78</h2><p>${esc(s.kept)}</p><p class="hint">\uCD5C\uCD08 \uC591\uC2DD\uC758 \uCE78\uC740 \uBE7C\uC9C0 \uC54A\uC544 \uC608\uC804 \uC885\uC774 \uAE30\uB85D\uB3C4 \uC62E\uACA8 \uC801\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4.</p></section>
+  <section><h2>\uC591\uC2DD \uBC84\uC804 \uC774\uB825</h2>${pairs(s.history.map(([v, d, t]) => [`${v} (${d})`, t]))}</section>`;
+}
+
 // src/version.ts
-var VERSION = "0.15.0";
-var BUILD = 19;
+var VERSION = "0.16.0";
+var BUILD = 20;
 var RELEASED = "2026-12-30";
 var CHANGES = [
-  "\uBA54\uC77C\uC744 Gmail\uB85C \uBC14\uB85C \uBCF4\uB0C5\uB2C8\uB2E4. \uBC1B\uB294 \uC0AC\uB78C, \uCC38\uC870, PDF\uAC00 \uBAA8\uB450 \uC790\uB3D9\uC73C\uB85C \uB4E4\uC5B4\uAC11\uB2C8\uB2E4",
-  "\uB2F5\uC7A5\uC740 \uC791\uC131\uC790\uC758 \uC774\uBA54\uC77C\uB85C \uC624\uAC8C \uD569\uB2C8\uB2E4",
-  "\uAD6C\uC131\uC0AC\uC5C5\uC790\uB9C8\uB2E4 \uC790\uAE30 \uC218\uC6A9\uAC00\uB9CC \uBCF4\uC774\uACE0, \uAD00\uB9AC\uC790\uB294 \uD1B5\uD569 \uD604\uD669\uC5D0\uC11C \uBAA8\uB450 \uBD05\uB2C8\uB2E4"
+  "\uC591\uC2DD \uC815\uBCF4: \uC6D4\uAC04, \uC5F4\uD654\uC0C1, \uC804\uC6D0\uD488\uC9C8 \uC591\uC2DD\uC758 \uBC84\uC804, \uD310\uC815 \uAE30\uC900, \uCD5C\uCD08 \uC591\uC2DD\uC5D0\uC11C \uB354\uD55C \uCE78\uC744 \uBCFC \uC218 \uC788\uC2B5\uB2C8\uB2E4",
+  "\uAE30\uB85D\uC758 \uC591\uC2DD \uD654\uBA74\uC5D0\uC11C \uADF8 \uAE30\uB85D\uC744 \uC791\uC131\uD560 \uB54C\uC758 \uC591\uC2DD \uBC84\uC804\uACFC \uAE30\uC900\uC744 \uBCFC \uC218 \uC788\uC2B5\uB2C8\uB2E4"
 ];
 
 // src/core/history.ts
@@ -2529,7 +2625,7 @@ function formView(id) {
   const live = edit?.rec.id === id && !edit.base ? edit.rec : mine().inspections.find((x) => x.id === id);
   if (!live) return '<p class="hint">\uAE30\uB85D\uC744 \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.</p>';
   const revs = revisions.filter((r) => r.inspectionId === id).sort((a, b) => b.rev - a.rev);
-  return `<header class="hero small"><a href="#home">\uBAA9\uB85D</a><h1>${esc(live.customer.name)}</h1><p>${esc(live.date)} \xB7 ${esc(moduleOf(live.module).title)} \uC591\uC2DD ${esc(moduleOf(live.module).version.ver)} ${badge(live)}</p><div class="acts"><button type="button" class="btn" id="pdf" data-id="${esc(id)}" hidden>PDF \uC800\uC7A5</button>${live.status === "done" ? `<a class="btn" id="mail" href="#mail-${esc(id)}" hidden>\uBA54\uC77C \uBCF4\uB0B4\uAE30</a>` : ""}<a class="btn line" href="#rec-${esc(id)}">${live.status === "done" ? "\uC815\uC815\uD558\uAE30" : "\uC774\uC5B4\uC11C \uC791\uC131"}</a></div></header>
+  return `<header class="hero small"><a href="#home">\uBAA9\uB85D</a><h1>${esc(live.customer.name)}</h1><p>${esc(live.date)} \xB7 ${esc(moduleOf(live.module).title)} \uC591\uC2DD ${esc(moduleOf(live.module).version.ver)} ${badge(live)}</p><div class="acts"><button type="button" class="btn" id="pdf" data-id="${esc(id)}" hidden>PDF \uC800\uC7A5</button>${live.status === "done" ? `<a class="btn" id="mail" href="#mail-${esc(id)}" hidden>\uBA54\uC77C \uBCF4\uB0B4\uAE30</a>` : ""}<a class="btn line" href="#rec-${esc(id)}">${live.status === "done" ? "\uC815\uC815\uD558\uAE30" : "\uC774\uC5B4\uC11C \uC791\uC131"}</a><a class="btn line" href="#spec-${esc(id)}">\uC591\uC2DD \uC815\uBCF4</a></div></header>
   <div class="paper">${moduleOf(live.module).paper(context(live))}</div>${scanPages(live).length ? `<section><h2>\uC6D0\uBCF8 \uC885\uC774 \uAE30\uB85D</h2>${scanPages(live).map((k, i) => {
     const p = photos.get(live.data[k]);
     return p ? `<img class="scanfull" alt="\uC6D0\uBCF8 ${i + 1}\uCABD" src="${esc(p)}">` : '<p class="hint">\uC0AC\uC9C4\uC744 \uBD88\uB7EC\uC624\uB294 \uC911\uC774\uAC70\uB098 \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.</p>';
@@ -2737,7 +2833,7 @@ function wipeHtml() {
   return `<section><h2>\uC774 \uAE30\uAE30\uC758 \uAE30\uB85D \uC9C0\uC6B0\uAE30</h2><p>\uC5EC\uB7EC \uC0AC\uB78C\uC774 \uC4F0\uB294 \uAE30\uAE30\uC774\uAC70\uB098, \uAE30\uAE30\uB97C \uB118\uACA8\uC8FC\uAC70\uB098, \uB2E4\uB978 \uAD6C\uAE00 \uACC4\uC815\uC73C\uB85C \uBC14\uAFC0 \uB54C \uC501\uB2C8\uB2E4. \uC774 \uBE0C\uB77C\uC6B0\uC800\uC5D0 \uC788\uB294 \uC218\uC6A9\uAC00 ${customers.length}\uACF3, \uC810\uAC80 \uAE30\uB85D ${inspections.length}\uAC74\uACFC \uC0AC\uC9C4, \uC791\uC131 \uC911\uC778 \uB0B4\uC6A9\uC744 \uBAA8\uB450 \uC9C0\uC6C1\uB2C8\uB2E4.</p><p class="find warn">\uB418\uB3CC\uB9B4 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. ${safe ? "\uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC62C\uB77C\uAC04 \uAE30\uB85D\uC740 \uADF8\uB300\uB85C \uC788\uACE0, \uB2E4\uC2DC \uC5F0\uACB0\uD558\uBA74 \uBC1B\uC544 \uC635\uB2C8\uB2E4." : linked() ? "\uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC544\uC9C1 \uC62C\uB77C\uAC00\uC9C0 \uC54A\uC740 \uAE30\uB85D\uC774 \uC788\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uBA3C\uC800 \uB4DC\uB77C\uC774\uBE0C\uC5D0 \uB85C\uADF8\uC778\uD574 \uB9DE\uCD94\uC138\uC694." : "\uB4DC\uB77C\uC774\uBE0C\uB098 \uBC31\uC5C5 \uD30C\uC77C\uC5D0 \uC5C6\uB294 \uAE30\uB85D\uC740 \uC601\uC601 \uC0AC\uB77C\uC9D1\uB2C8\uB2E4. \uBA3C\uC800 \uBC31\uC5C5 \uD30C\uC77C\uC744 \uB9CC\uB4DC\uC138\uC694."}</p>
   <label class="fld"><span>\uC9C0\uC6B0\uB824\uBA74 "\uC9C0\uC6B0\uAE30"\uB77C\uACE0 \uC801\uC73C\uC138\uC694</span><i><input id="w-sure" data-hold autocomplete="off"></i></label><div class="acts"><button type="button" class="btn line" id="wipe">\uC774 \uAE30\uAE30\uC758 \uAE30\uB85D \uC9C0\uC6B0\uAE30</button></div></section>`;
 }
-var settingsHtml = () => `<section>${modules.map((m) => `<a class="row" href="#home"><span><b>${esc(m.title)}</b><small>${esc(m.period)} \xB7 ${esc(m.form)} \xB7 <b>\uC591\uC2DD ${esc(m.version.ver)}</b> (${esc(m.version.date.replace(/-/g, "\u2011"))})</small></span><em class="tag">\uC0AC\uC6A9 \uC911</em></a>`).join("")}${planned.map((m) => `<div class="row off"><span><b>${esc(m.title)}</b><small>${esc(m.period)} \xB7 ${esc(m.form)}</small></span><em class="tag draft">\uC608\uC815</em></div>`).join("")}</section><section><h2>\uD310\uC815 \uAE30\uC900</h2><p>${esc(STANDARD.id)}</p><p class="hint">\uD655\uC815\uD55C \uAE30\uB85D\uC5D0\uB294 \uB2F9\uC2DC \uAE30\uC900 \uC774\uB984\uC774 \uD568\uAED8 \uB0A8\uC2B5\uB2C8\uB2E4.</p></section>
+var settingsHtml = () => `<section>${modules.map((m) => `<a class="row" href="#spec-${esc(m.id)}"><span><b>${esc(m.title)}</b><small>${esc(m.period)} \xB7 ${esc(m.form)} \xB7 <b>\uC591\uC2DD ${esc(m.version.ver)}</b> (${esc(m.version.date.replace(/-/g, "\u2011"))})</small></span><em class="tag">\uC591\uC2DD \uC815\uBCF4</em></a>`).join("")}${planned.map((m) => `<div class="row off"><span><b>${esc(m.title)}</b><small>${esc(m.period)} \xB7 ${esc(m.form)}</small></span><em class="tag draft">\uC608\uC815</em></div>`).join("")}</section><section><h2>\uD310\uC815 \uAE30\uC900</h2><p>${esc(STANDARD.id)}</p><p class="hint">\uD655\uC815\uD55C \uAE30\uB85D\uC5D0\uB294 \uB2F9\uC2DC \uAE30\uC900 \uC774\uB984\uC774 \uD568\uAED8 \uB0A8\uC2B5\uB2C8\uB2E4.</p></section>
   ${driveHtml(true)}${whereHtml()}${boss() ? backupBox() : '<section><h2>\uBC31\uC5C5</h2><p class="hint">\uBC31\uC5C5 \uB9CC\uB4E4\uAE30\uC640 \uAC00\uC838\uC624\uAE30, \uAE30\uAE30\uC758 \uAE30\uB85D \uC9C0\uC6B0\uAE30\uB294 \uAD00\uB9AC\uC790\uAC00 \uD569\uB2C8\uB2E4.</p></section>'}<section><h2>\uBC84\uC804 \uC815\uBCF4</h2><p><b>${VERSION}</b> (\uBC88\uD638 ${BUILD}) \xB7 ${RELEASED}</p><ul>${CHANGES.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>`;
 var backupBox = () => `<section><h2>\uBC31\uC5C5\uACFC \uC62E\uAE30\uAE30</h2><p>\uD734\uB300\uD3F0\uC744 \uBC14\uAFB8\uAC70\uB098 \uC783\uC5B4\uBC84\uB9B4 \uB54C\uB97C \uB300\uBE44\uD574 \uD55C \uB2EC\uC5D0 \uD55C \uBC88 \uBC31\uC5C5 \uD30C\uC77C\uC744 \uB9CC\uB4E4\uC5B4 \uB450\uC138\uC694. \uB2E4\uB978 \uAE30\uAE30\uB85C \uC62E\uAE38 \uB54C\uB294 \uADF8 \uAE30\uAE30\uC5D0\uC11C "\uBC31\uC5C5 \uAC00\uC838\uC624\uAE30"\uB97C \uB204\uB985\uB2C8\uB2E4.</p><p class="hint">${local.get("esi.backup") ? `\uB9C8\uC9C0\uB9C9 \uBC31\uC5C5: ${esc(local.get("esi.backup"))}` : "\uC774 \uAE30\uAE30\uC5D0\uC11C \uB9CC\uB4E0 \uBC31\uC5C5\uC774 \uC544\uC9C1 \uC5C6\uC2B5\uB2C8\uB2E4."}</p>${sealed ? `<form id="unlock" novalidate><p><b>\uC7A0\uAE34 \uBC31\uC5C5 \uD30C\uC77C\uC785\uB2C8\uB2E4.</b> \uB9CC\uB4E4 \uB54C \uC815\uD55C \uBE44\uBC00\uBC88\uD638\uB97C \uC801\uC73C\uC138\uC694.</p><label class="fld"><span>\uBC31\uC5C5 \uBE44\uBC00\uBC88\uD638</span><i><input id="u-pw" type="password" data-hold autocomplete="off"></i></label><div class="acts"><button type="button" class="btn line" id="unlockno">\uCDE8\uC18C</button><button class="btn">\uC5F4\uC5B4\uC11C \uAC00\uC838\uC624\uAE30</button></div></form>` : `<div class="grid"><label class="fld"><span>\uBC31\uC5C5 \uBE44\uBC00\uBC88\uD638 (${MIN_PASSWORD}\uC790 \uC774\uC0C1, \uC120\uD0DD)</span><i><input id="b-pw" type="password" data-hold autocomplete="new-password"></i></label><label class="fld"><span>\uBE44\uBC00\uBC88\uD638 \uD55C \uBC88 \uB354</span><i><input id="b-pw2" type="password" data-hold autocomplete="new-password"></i></label></div><p class="hint">\uBE44\uBC00\uBC88\uD638\uB97C \uBE44\uC6B0\uBA74 \uD30C\uC77C\uC744 \uBC1B\uC740 \uC0AC\uB78C\uC740 \uB204\uAD6C\uB098 \uC0C1\uD638, \uC774\uBA54\uC77C, \uC11C\uBA85\uC744 \uBCFC \uC218 \uC788\uC2B5\uB2C8\uB2E4. <b>\uBE44\uBC00\uBC88\uD638\uB97C \uC78A\uC73C\uBA74 \uC544\uBB34\uB3C4 \uC5F4 \uC218 \uC5C6\uC73C\uB2C8</b> \uB530\uB85C \uC801\uC5B4 \uB450\uC138\uC694.</p>`}<div class="acts"${sealed ? " hidden" : ""}><button type="button" class="btn" id="export" hidden>\uBC31\uC5C5 \uD30C\uC77C \uB9CC\uB4E4\uAE30</button><button type="button" class="btn line" id="import">\uBC31\uC5C5 \uAC00\uC838\uC624\uAE30</button><input id="backup" type="file" accept=".json,application/json" hidden></div></section>
   ${wipeHtml()}`;
@@ -2750,7 +2846,7 @@ var gateView = () => `<header class="hero"><h1>\uB204\uAC00 \uC4F0\uC2DC\uB098\u
   <p class="hint">\uBE44\uBC00\uBC88\uD638\uB97C \uC78A\uC73C\uBA74 \uAD00\uB9AC\uC790\uAC00 \uC0C8\uB85C \uC815\uD574 \uC904 \uC218 \uC788\uC2B5\uB2C8\uB2E4.</p></section></form>${driveHtml()}`;
 function whoBar(v) {
   const m = me();
-  if (!divided(staff) || !m || ["rec", "form", "mail", "scan"].includes(v)) return "";
+  if (!divided(staff) || !m || ["rec", "form", "mail", "scan", "spec"].includes(v)) return "";
   return `<div class="who"><span><b>${esc(m.name)}</b>${m.admin ? only ? ` \uAD00\uB9AC\uC790 \xB7 <b>${esc(nameOf2(only))}</b> \uC790\uB8CC\uB9CC \uBCF4\uB294 \uC911` : " \uAD00\uB9AC\uC790 \xB7 \uBAA8\uB450 \uBCF4\uB294 \uC911" : " \uB2D8\uC758 \uC790\uB8CC"}</span>${m.admin && only ? '<button type="button" data-only="">\uBAA8\uB450 \uBCF4\uAE30</button>' : ""}<button type="button" id="leave">\uB098\uAC00\uAE30</button></div>`;
 }
 function manageView(tab) {
@@ -2811,6 +2907,12 @@ function route() {
   const h = location.hash.slice(1) || "home", i = h.indexOf("-");
   return i < 0 ? [h, ""] : [h.slice(0, i), h.slice(i + 1)];
 }
+function specPage(id) {
+  const m = modules.find((x) => x.id === id);
+  if (m) return specView(m);
+  const r = edit?.rec.id === id && !edit.base ? edit.rec : mine().inspections.find((x) => x.id === id);
+  return r ? specView(moduleOf(r.module), r) : '<p class="hint">\uC591\uC2DD\uC744 \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.</p>';
+}
 function render() {
   const [v, id] = route();
   if (!loaded.customers || !loaded.inspections || !loaded.staff) return;
@@ -2822,9 +2924,9 @@ function render() {
     main.innerHTML = gateView();
     return;
   }
-  main.innerHTML = whoBar(v) + (v === "rec" ? recordView(id) : v === "form" ? formView(id) : v === "mail" ? mailView(id) : v === "defects" ? defectsView() : v === "customers" ? customersView() : v === "modules" ? manageView(id) : v === "scan" ? scanView() : v === "meters" ? metersView() : v === "plant" ? plantView(mine().customers, plantCustomer(), inspections, plantPick, today()) : home());
+  main.innerHTML = whoBar(v) + (v === "rec" ? recordView(id) : v === "form" ? formView(id) : v === "mail" ? mailView(id) : v === "spec" ? specPage(id) : v === "defects" ? defectsView() : v === "customers" ? customersView() : v === "modules" ? manageView(id) : v === "scan" ? scanView() : v === "meters" ? metersView() : v === "plant" ? plantView(mine().customers, plantCustomer(), inspections, plantPick, today()) : home());
   document.documentElement.dataset["view"] = v;
-  document.querySelectorAll("nav a").forEach((a) => a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + (["rec", "form", "mail", "scan"].includes(v) ? "home" : v)));
+  document.querySelectorAll("nav a").forEach((a) => a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + (["rec", "form", "mail", "scan"].includes(v) ? "home" : v === "spec" ? modules.some((m) => m.id === id) ? "modules" : "home" : v)));
   if (v === "rec" && edit) {
     refresh();
     main.querySelectorAll("canvas[data-sign]").forEach(signPad);
