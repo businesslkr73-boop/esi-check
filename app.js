@@ -413,7 +413,7 @@ function sheet() {
 
 // src/config.ts
 var COMPANY = { name: "(\uC8FC)\uC2E0\uC6B0\uC774\uC5D0\uC2A4\uC528", tel: "031-374-9192" };
-var DRIVE_CLIENT_ID = "283590800151-8kiirnpvuieob0l04rltn55eeg4k6itq.apps.googleusercontent.com";
+var DRIVE_CLIENT_ID = "";
 
 // src/modules/monthly/paper.ts
 var PAPER_BANKS = 3;
@@ -1272,14 +1272,14 @@ function dashboard(list, picked, c, recs) {
 }
 
 // src/version.ts
-var VERSION = "0.8.1";
-var BUILD = 11;
+var VERSION = "0.8.2";
+var BUILD = 12;
 var RELEASED = "2026-12-30";
 var CHANGES = [
   "\uC804\uC6D0\uD488\uC9C8 \uCE21\uC815\uAE30\uB85D\uD45C(\uBCC4\uC9C0 8\uD638)\uB97C \uCD94\uAC00\uD588\uC2B5\uB2C8\uB2E4",
   "\uCE21\uC815\uAC12\uC774 NaN\uC774\uBA74 \uC694\uC8FC\uC758\uAC00 \uC544\uB2C8\uB77C \uC7AC\uCE21\uC815\uC73C\uB85C \uB0A8\uAE41\uB2C8\uB2E4",
   "\uB9C1\uD06C\uB85C \uC5F4\uC5B4 \uD648 \uD654\uBA74\uC5D0 \uC124\uCE58\uD558\uB294 \uC6F9\uC571\uC73C\uB85C\uB3C4 \uC4F8 \uC218 \uC788\uC2B5\uB2C8\uB2E4",
-  "\uC6F9\uC571\uC758 \uAE30\uB85D\uC744 \uAD6C\uAE00 \uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC800\uC7A5\uD558\uACE0, \uB9E4\uB2EC \uD55C \uBC88 \uC804\uCCB4\uB97C \uBC31\uC5C5\uD569\uB2C8\uB2E4"
+  "\uC790\uB8CC\uAC00 \uC800\uC7A5\uB418\uB294 \uACF3\uC744 \uBAA8\uB4C8 \uD654\uBA74\uC5D0 \uD45C\uC2DC\uD558\uACE0, \uC774\uB2EC \uBC31\uC5C5\uC774 \uC5C6\uC73C\uBA74 \uC54C\uB9BD\uB2C8\uB2E4"
 ];
 
 // src/core/history.ts
@@ -1983,9 +1983,9 @@ var row3 = (r) => `<a class="row" href="#${r.status === "draft" ? "rec" : "form"
 function backupHtml() {
   if (store.kind === "cloud" || !inspections.length) return "";
   const last2 = [local.get("esi.backup"), local.get("esi.drive.month")].filter(Boolean).sort().pop();
-  return (last2 ?? "").slice(0, 7) === today().slice(0, 7) ? "" : `<section><a class="find warn" href="#modules">${last2 ? `\uC774\uB2EC \uBC31\uC5C5\uC744 \uC544\uC9C1 \uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4 (\uB9C8\uC9C0\uB9C9 ${esc(last2)})` : "\uC544\uC9C1 \uBC31\uC5C5\uD55C \uC801\uC774 \uC5C6\uC2B5\uB2C8\uB2E4"}. ${onDrive() && configured() ? "\uAD6C\uAE00 \uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC5F0\uACB0\uD558\uBA74 \uC790\uB3D9\uC73C\uB85C \uB9CC\uB4ED\uB2C8\uB2E4." : "\uBC31\uC5C5 \uD30C\uC77C\uC744 \uB9CC\uB4E4\uC5B4 \uB2E4\uB978 \uACF3\uC5D0 \uBCF4\uAD00\uD558\uC138\uC694."}</a></section>`;
+  return (last2 ?? "").slice(0, 7) === today().slice(0, 7) ? "" : `<section><a class="find warn" href="#modules">${last2 ? `\uC774\uB2EC \uBC31\uC5C5\uC744 \uC544\uC9C1 \uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4 (\uB9C8\uC9C0\uB9C9 ${esc(last2)})` : "\uC544\uC9C1 \uBC31\uC5C5\uD55C \uC801\uC774 \uC5C6\uC2B5\uB2C8\uB2E4"}. ${onDrive() ? "\uAD6C\uAE00 \uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC5F0\uACB0\uD558\uBA74 \uC790\uB3D9\uC73C\uB85C \uB9CC\uB4ED\uB2C8\uB2E4." : "\uBC31\uC5C5 \uD30C\uC77C\uC744 \uB9CC\uB4E4\uC5B4 \uB2E4\uB978 \uACF3\uC5D0 \uBCF4\uAD00\uD558\uC138\uC694."}</a></section>`;
 }
-var onDrive = () => store.kind === "device";
+var onDrive = () => store.kind === "device" && configured();
 var syncing = false;
 var again = false;
 var driveNote = "";
@@ -1993,6 +1993,7 @@ var soon = 0;
 var drive = new Drive(token, forget);
 var linked = () => local.get("esi.drive.who");
 var driveState = () => {
+  if (store.kind === "device" && !onDrive()) status("\uC774 \uAE30\uAE30\uC5D0 \uC800\uC7A5");
   if (onDrive()) {
     const on = linked() && token();
     status(syncing ? "\uB4DC\uB77C\uC774\uBE0C\uC5D0 \uB9DE\uCD94\uB294 \uC911" : on ? driveNote ? "\uB4DC\uB77C\uC774\uBE0C \uD655\uC778 \uD544\uC694" : "\uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC800\uC7A5\uB428" : linked() ? "\uB4DC\uB77C\uC774\uBE0C \uB85C\uADF8\uC778 \uD544\uC694" : "\uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5", !syncing && (!on || !!driveNote));
@@ -2000,7 +2001,6 @@ var driveState = () => {
 };
 function driveHtml(full = false) {
   if (!onDrive()) return "";
-  if (!configured()) return full ? '<section><h2>\uAD6C\uAE00 \uB4DC\uB77C\uC774\uBE0C</h2><p class="hint">\uAD6C\uAE00 \uC5F0\uACB0 \uC774\uB984\uD45C(\uD074\uB77C\uC774\uC5B8\uD2B8 ID)\uB97C \uC544\uC9C1 \uB4F1\uB85D\uD558\uC9C0 \uC54A\uC544 \uC4F8 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.</p></section>' : "";
   void ready().catch(() => {
   });
   const who = linked(), on = who && token(), at = local.get("esi.drive.at");
@@ -2100,7 +2100,7 @@ function home() {
   return `<header class="hero"><h1>${+month.slice(5)}\uC6D4 \uC810\uAC80</h1><p>${due.length ? `\uC218\uC6A9\uAC00 ${due.length}\uACF3 \uC911 ${due.filter((x) => x.done >= x.need).length}\uACF3\uC744 \uB9C8\uCCE4\uC2B5\uB2C8\uB2E4.` : "\uBA3C\uC800 \uC218\uC6A9\uAC00\uB97C \uB4F1\uB85D\uD558\uC138\uC694."}</p>
   <div class="due">${due.map((x) => `<div><span><b>${esc(x.c.name)}</b><small>\uC6D4\uAC04 ${x.done} / ${x.need}\uD68C${x.plan.times ? "" : x.c.mode === "\uB300\uD589" ? " (\uC6A9\uB7C9 \uBBF8\uB4F1\uB85D)" : ""} \xB7 \uC774\uBC88 \uBD84\uAE30 \uC5F4\uD654\uC0C1 ${x.heat ? "\uC644\uB8CC" : "\uC804"} \xB7 \uC62C\uD574 \uC804\uC6D0\uD488\uC9C8 ${x.power ? "\uC644\uB8CC" : "\uC804"}</small></span><span class="bar"><i style="width:${Math.min(100, x.done / x.need * 100)}%"></i></span><div class="starts">${modules.map((m) => `<button type="button" data-start="${esc(x.c.id)}" data-mod="${m.id}">${esc(m.title)}</button>`).join("")}</div></div>`).join("")}</div>
   ${due.length ? "" : '<a class="btn" href="#customers">\uC218\uC6A9\uAC00 \uB4F1\uB85D</a>'}</header>${driveHtml()}${overHtml()}${backupHtml()}
-  <section><div class="sh"><h2>\uC810\uAC80 \uAE30\uB85D</h2>${customers.length ? '<a class="btn line" href="#scan">\uAE30\uC874 \uC885\uC774 \uAE30\uB85D \uB123\uAE30</a>' : ""}<input id="q" type="search" placeholder="\uC0C1\uD638, \uB0A0\uC9DC \uAC80\uC0C9" aria-label="\uAE30\uB85D \uAC80\uC0C9" value="${esc(search)}"></div>${hit.map(row3).join("") || `<p class="hint">${q ? "\uCC3E\uB294 \uAE30\uB85D\uC774 \uC5C6\uC2B5\uB2C8\uB2E4." : "\uC544\uC9C1 \uAE30\uB85D\uC774 \uC5C6\uC2B5\uB2C8\uB2E4."}</p>`}</section>`;
+  <section><div class="sh"><h2>\uC810\uAC80 \uAE30\uB85D</h2>${customers.length ? '<a class="btn line" href="#scan">\uAE30\uC874 \uC885\uC774 \uAE30\uB85D \uB123\uAE30</a>' : ""}<input id="q" type="search" placeholder="\uC0C1\uD638, \uB0A0\uC9DC \uAC80\uC0C9" aria-label="\uAE30\uB85D \uAC80\uC0C9" value="${esc(search)}"></div>${hit.map(row3).join("") || `<p class="hint">${q ? "\uCC3E\uB294 \uAE30\uB85D\uC774 \uC5C6\uC2B5\uB2C8\uB2E4." : "\uC544\uC9C1 \uAE30\uB85D\uC774 \uC5C6\uC2B5\uB2C8\uB2E4."}</p>`}${store.kind === "cloud" || onDrive() ? "" : '<p class="hint">\uC790\uB8CC\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB429\uB2C8\uB2E4. <a href="#modules">\uC800\uC7A5 \uC704\uCE58\uC640 \uBC31\uC5C5 \uBCF4\uAE30</a></p>'}</section>`;
 }
 var scanView = () => `<header class="hero small"><a href="#home">\uBAA9\uB85D</a><h1>\uAE30\uC874 \uC885\uC774 \uAE30\uB85D \uB123\uAE30</h1><p>\uC885\uC774 \uAE30\uB85D \uD55C \uAC74\uC744 \uC0AC\uC9C4\uACFC \uD568\uAED8 \uC62E\uAE41\uB2C8\uB2E4.</p></header>
   ${customers.length ? `<form id="scan" novalidate><section><div class="grid"><label class="fld"><span>\uC218\uC6A9\uAC00</span><i><select id="s-c">${customers.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}</select></i></label>
@@ -2253,8 +2253,22 @@ function customersView() {
     return `<button type="button" class="row" data-editc="${esc(c.id)}"><span><b>${esc(c.name)}</b><small>${esc(c.volt)} V \xB7 ${esc(c.kw || "-")} kW \xB7 \uBC30\uC728 ${esc(c.mult || "\uBBF8\uB4F1\uB85D")} \xB7 \uACC4\uB7C9\uAE30 ${esc(c.meter || "\uC885\uB958 \uBBF8\uB4F1\uB85D")}${v.times ? ` \xB7 \uC6D4 ${v.times}\uD68C${v.gap ? `, ${v.gap}\uC77C \uC774\uC0C1` : ""}${v.contract && v.contract > (v.law ?? 0) ? " (\uACC4\uC57D)" : ""}` : c.mode === "\uB300\uD589" ? " \xB7 \uC6A9\uB7C9 \uBBF8\uB4F1\uB85D" : ""}${v.weight !== null ? ` \xB7 ${fmt(v.weight)}\uC810` : ""}${((n) => n ? ` \xB7 \uB2F4\uB2F9 ${esc(n)}` : "")(staff.find((s) => s.id === c.staff && !s.gone)?.name)}${c.memo ? `<br>${esc(c.memo)}` : ""}</small></span><em class="tag">\uC218\uC815</em></button>`;
   }).join("") || '<p class="hint">\uB4F1\uB85D\uB41C \uC218\uC6A9\uAC00\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4.</p>'}</section>`;
 }
+function whereHtml() {
+  if (store.kind === "cloud") return "";
+  const app = !!native(), n = inspections.length;
+  return `<section id="where"><h2>\uC790\uB8CC\uAC00 \uC800\uC7A5\uB418\uB294 \uACF3</h2><dl class="where">
+  <dt>\uC810\uAC80 \uAE30\uB85D, \uC0AC\uC9C4, \uC11C\uBA85, \uC218\uC6A9\uAC00</dt><dd>${app ? "\uC774 \uD734\uB300\uD3F0\uC758 \uC571 \uC804\uC6A9 \uC800\uC7A5 \uACF5\uAC04" : onDrive() && linked() ? "\uC774 \uAE30\uAE30\uC758 \uBE0C\uB77C\uC6B0\uC800\uC640 \uB0B4 \uAD6C\uAE00 \uB4DC\uB77C\uC774\uBE0C" : "\uC9C0\uAE08 \uC4F0\uB294 \uC774 \uAE30\uAE30\uC758 \uBE0C\uB77C\uC6B0\uC800 \uC548. \uC778\uD130\uB137 \uC11C\uBC84\uB85C \uBCF4\uB0B4\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."}</dd>
+  <dt>PDF\uC640 \uBC31\uC5C5 \uD30C\uC77C</dt><dd>${app ? "\uACF5\uC720 \uCC3D\uC5D0\uC11C \uACE0\uB978 \uACF3(\uB0B4 \uD30C\uC77C, \uCE74\uCE74\uC624\uD1A1, \uB4DC\uB77C\uC774\uBE0C \uB4F1)" : "\uD734\uB300\uD3F0\uC740 \uACF5\uC720 \uCC3D\uC5D0\uC11C \uACE0\uB978 \uACF3(\uB0B4 \uD30C\uC77C, \uCE74\uCE74\uC624\uD1A1, \uB4DC\uB77C\uC774\uBE0C \uB4F1), \uCEF4\uD4E8\uD130\uB294 \uB2E4\uC6B4\uB85C\uB4DC \uD3F4\uB354"}</dd>
+  <dt>\uC9C0\uAE08 \uC800\uC7A5\uB41C \uC591</dt><dd>\uC218\uC6A9\uAC00 ${customers.length}\uACF3, \uC810\uAC80 \uAE30\uB85D ${n}\uAC74<span id="used"></span></dd></dl>
+  <p class="hint">${app ? "\uC571\uC744 \uC9C0\uC6B0\uBA74 \uAE30\uB85D\uB3C4 \uD568\uAED8 \uC9C0\uC6CC\uC9D1\uB2C8\uB2E4." : "\uAE30\uAE30\uC640 \uBE0C\uB77C\uC6B0\uC800\uB9C8\uB2E4 \uB530\uB85C \uC800\uC7A5\uB429\uB2C8\uB2E4. \uD06C\uB86C\uC5D0\uC11C \uC801\uC740 \uAE30\uB85D\uC740 \uB2E4\uB978 \uBE0C\uB77C\uC6B0\uC800\uB098 \uB2E4\uB978 \uD734\uB300\uD3F0\uC5D0\uC11C \uBCF4\uC774\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uBE0C\uB77C\uC6B0\uC800\uC758 \uC0AC\uC774\uD2B8 \uC790\uB8CC\uB97C \uC9C0\uC6B0\uAC70\uB098 \uC544\uC774\uD3F0\uC5D0\uC11C \uD648 \uD654\uBA74\uC758 \uC571\uC744 \uC9C0\uC6B0\uBA74 \uAE30\uB85D\uB3C4 \uC9C0\uC6CC\uC9D1\uB2C8\uB2E4."}</p></section>`;
+}
+async function showUsed() {
+  if (store.kind !== "device" || !navigator.storage?.estimate) return;
+  const [e, kept] = await Promise.all([navigator.storage.estimate(), navigator.storage.persisted?.() ?? false]), mb = (e.usage ?? 0) / 1e6, el = $("#used");
+  if (el) el.textContent = ` (\uC774 \uC8FC\uC18C\uC758 \uC571\uB4E4\uC774 \uC4F0\uB294 \uACF5\uAC04 \uC57D ${mb < 0.1 ? "0.1" : fmt(mb, 1)} MB). ${kept ? "\uBE0C\uB77C\uC6B0\uC800\uAC00 \uC2A4\uC2A4\uB85C \uC9C0\uC6B0\uC9C0 \uC54A\uB3C4\uB85D \uBCF4\uD638\uB428" : "\uD648 \uD654\uBA74\uC5D0 \uC124\uCE58\uD558\uBA74 \uB354 \uC548\uC804\uD558\uAC8C \uBCF4\uAD00\uB429\uB2C8\uB2E4"}`;
+}
 var modulesView = () => `<header class="hero small"><h1>\uC810\uAC80 \uBAA8\uB4C8</h1><p>\uC218\uC6A9\uAC00, \uC774\uB825, \uBD80\uC801\uD569 \uAD00\uB9AC\uB294 \uBAA8\uB4E0 \uBAA8\uB4C8\uC774 \uD568\uAED8 \uC501\uB2C8\uB2E4.</p></header><section>${modules.map((m) => `<a class="row" href="#home"><span><b>${esc(m.title)}</b><small>${esc(m.period)} \xB7 ${esc(m.form)}</small></span><em class="tag">\uC0AC\uC6A9 \uC911</em></a>`).join("")}${planned.map((m) => `<div class="row off"><span><b>${esc(m.title)}</b><small>${esc(m.period)} \xB7 ${esc(m.form)}</small></span><em class="tag draft">\uC608\uC815</em></div>`).join("")}</section><section><h2>\uD310\uC815 \uAE30\uC900</h2><p>${esc(STANDARD.id)}</p><p class="hint">\uD655\uC815\uD55C \uAE30\uB85D\uC5D0\uB294 \uB2F9\uC2DC \uAE30\uC900 \uC774\uB984\uC774 \uD568\uAED8 \uB0A8\uC2B5\uB2C8\uB2E4.</p></section>
-  ${driveHtml(true)}<section><h2>\uBC31\uC5C5\uACFC \uC62E\uAE30\uAE30</h2><p>${native() ? "\uC571\uC758 \uAE30\uB85D\uC740 \uC774 \uD734\uB300\uD3F0\uC5D0\uB9CC \uC788\uC2B5\uB2C8\uB2E4. \uC815\uAE30\uC801\uC73C\uB85C \uBC31\uC5C5 \uD30C\uC77C\uC744 \uBCF4\uAD00\uD558\uC138\uC694." : onDrive() && linked() ? "\uB4DC\uB77C\uC774\uBE0C\uC640 \uBCC4\uB3C4\uB85C \uD30C\uC77C \uD558\uB098\uC5D0 \uB2F4\uC544 \uBCF4\uAD00\uD558\uAC70\uB098, \uD734\uB300\uD3F0 \uC571\uACFC \uAE30\uB85D\uC744 \uC8FC\uACE0\uBC1B\uC744 \uB54C \uC501\uB2C8\uB2E4." : store.kind === "device" ? "\uAE30\uB85D\uC740 \uC774 \uAE30\uAE30\uC758 \uC774 \uBE0C\uB77C\uC6B0\uC800\uC5D0\uB9CC \uC788\uC2B5\uB2C8\uB2E4. \uC778\uD130\uB137 \uC0AC\uC6A9 \uAE30\uB85D\uC774\uB098 \uC0AC\uC774\uD2B8 \uC790\uB8CC\uB97C \uC9C0\uC6B0\uBA74 \uD568\uAED8 \uC9C0\uC6CC\uC9C0\uB2C8, \uC815\uAE30\uC801\uC73C\uB85C \uBC31\uC5C5 \uD30C\uC77C\uC744 \uBCF4\uAD00\uD558\uC138\uC694." : "\uBC31\uC5C5 \uD30C\uC77C\uB85C \uD734\uB300\uD3F0 \uC571\uACFC \uAE30\uB85D\uC744 \uC8FC\uACE0\uBC1B\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4."}</p><p class="hint">${local.get("esi.backup") ? `\uB9C8\uC9C0\uB9C9 \uBC31\uC5C5: ${esc(local.get("esi.backup"))}` : "\uC774 \uAE30\uAE30\uC5D0\uC11C \uB9CC\uB4E0 \uBC31\uC5C5\uC774 \uC544\uC9C1 \uC5C6\uC2B5\uB2C8\uB2E4."}</p><div class="acts"><button type="button" class="btn" id="export" hidden>\uBC31\uC5C5 \uD30C\uC77C \uB9CC\uB4E4\uAE30</button><button type="button" class="btn line" id="import">\uBC31\uC5C5 \uAC00\uC838\uC624\uAE30</button><input id="backup" type="file" accept=".json,application/json" hidden></div></section>
+  ${driveHtml(true)}${whereHtml()}<section><h2>\uBC31\uC5C5\uACFC \uC62E\uAE30\uAE30</h2><p>\uD734\uB300\uD3F0\uC744 \uBC14\uAFB8\uAC70\uB098 \uC783\uC5B4\uBC84\uB9B4 \uB54C\uB97C \uB300\uBE44\uD574 \uD55C \uB2EC\uC5D0 \uD55C \uBC88 \uBC31\uC5C5 \uD30C\uC77C\uC744 \uB9CC\uB4E4\uC5B4 \uB450\uC138\uC694. \uB2E4\uB978 \uAE30\uAE30\uB85C \uC62E\uAE38 \uB54C\uB294 \uADF8 \uAE30\uAE30\uC5D0\uC11C "\uBC31\uC5C5 \uAC00\uC838\uC624\uAE30"\uB97C \uB204\uB985\uB2C8\uB2E4.</p><p class="hint">${local.get("esi.backup") ? `\uB9C8\uC9C0\uB9C9 \uBC31\uC5C5: ${esc(local.get("esi.backup"))}` : "\uC774 \uAE30\uAE30\uC5D0\uC11C \uB9CC\uB4E0 \uBC31\uC5C5\uC774 \uC544\uC9C1 \uC5C6\uC2B5\uB2C8\uB2E4."}</p><div class="acts"><button type="button" class="btn" id="export" hidden>\uBC31\uC5C5 \uD30C\uC77C \uB9CC\uB4E4\uAE30</button><button type="button" class="btn line" id="import">\uBC31\uC5C5 \uAC00\uC838\uC624\uAE30</button><input id="backup" type="file" accept=".json,application/json" hidden></div></section>
   <section><h2>\uBC84\uC804 \uC815\uBCF4</h2><p><b>${VERSION}</b> (\uBC88\uD638 ${BUILD}) \xB7 ${RELEASED}</p><ul>${CHANGES.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>`;
 var dashPick = "";
 function metersView() {
@@ -2299,6 +2313,8 @@ function render() {
       if (y && location.hash === "#form-" + id) render();
     });
   }
+  if (v === "modules") void showUsed().catch(() => {
+  });
   if (v === "form" || v === "modules") void canExport().then((y) => {
     const b = $(v === "form" ? "#pdf" : "#export");
     if (y && b) b.hidden = false;

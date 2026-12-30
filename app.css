@@ -52,6 +52,7 @@ main{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:ligh
 .scroll{overflow-x:auto}table{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:end;white-space:nowrap}thead th{font-weight:600;color:var(--sub);vertical-align:bottom}tbody th{text-align:start}
 @media(max-width:600px){nav a{font-size:15px}}
 .load{padding:0 0 12px}.load p{margin:0 0 6px}.load small{color:var(--sub)}.load .bar{display:block;margin-bottom:8px}.bar.over i{background:var(--bad)}a.find{text-decoration:none}
+dl.where{margin:0}dl.where dt{font-weight:600;margin-top:10px}dl.where dd{margin:2px 0 0}
 #pwa{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding-block:10px;padding-inline:max(16px,calc(50vw - 440px));background:var(--card);border-bottom:1px solid var(--line);font-size:15px}#pwa[hidden]{display:none}#pwa span{flex:1 1 220px}
 .qrow>summary{cursor:pointer;min-height:44px}.qrow>summary h2{display:inline}
 
