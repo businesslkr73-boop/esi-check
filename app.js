@@ -558,19 +558,19 @@ function paper({ rec }) {
   box(L, 871, W, 159);
   text("\uC810\uAC80\uACB0\uACFC", L + 10, 889, 13, "start", "#111", 700);
   text("* \uC804\uAE30\uC548\uC804\uAD50\uC721 \uBC0F \uC219\uC9C0\uC0AC\uD56D\uB780\uC744 \uCC38\uC870\uD558\uC5EC \uC804\uAE30\uC548\uC804\uC0AC\uACE0 \uC608\uBC29\uC5D0 \uB9CC\uC804\uC744 \uAE30\uD574 \uC8FC\uC2DC\uAE30 \uBC14\uB78D\uB2C8\uB2E4.", L + 72, 889, 11.5, "start");
-  const bad = defects(rec), lines = [];
+  const bad = defects(rec), lines2 = [];
   if (bad.length) {
     text("\uBD80\uC801\uD569 \uB0B4\uC6A9", L + 14, 907, 11.5, "start", "#111", 700);
     text("\uC870\uCE58 \uB0B4\uC6A9 \xB7 \uC644\uB8CC\uC77C", 444, 907, 11.5, "start", "#111", 700);
   }
   for (const x of bad) {
     const n = d[`bad.${x.key}`], l = wrap(`\xD7 ${x.label}${n ? ` ${n}\uAC1C` : ""}: ${x.note || "\uB0B4\uC6A9 \uC5C6\uC74C"}`, 31), r = wrap(x.fixed ? `${x.fixNote || "\uC870\uCE58 \uC644\uB8CC"}${x.fixDate ? ` (${x.fixDate} \uC644\uB8CC)` : ""}` : `\uBBF8\uC870\uCE58${x.fixNote ? `: ${x.fixNote}` : ""}`, 26);
-    for (let i = 0; i < Math.max(l.length, r.length); i++) lines.push([l[i] ?? "", r[i] ?? ""]);
+    for (let i = 0; i < Math.max(l.length, r.length); i++) lines2.push([l[i] ?? "", r[i] ?? ""]);
   }
-  if (c.banks.length > PAPER_BANKS) lines.push([`\u203B \uBC45\uD06C ${c.banks.length}\uAC1C \uC911 ${PAPER_BANKS}\uAC1C\uB9CC \uD45C\uC2DC\uD588\uC2B5\uB2C8\uB2E4. \uB098\uBA38\uC9C0\uB294 \uC804\uC0B0 \uAE30\uB85D\uC5D0 \uC788\uC2B5\uB2C8\uB2E4.`, ""]);
-  if (d["opinion"]) for (const l of wrap(d["opinion"], 58)) lines.push([l, ""]);
+  if (c.banks.length > PAPER_BANKS) lines2.push([`\u203B \uBC45\uD06C ${c.banks.length}\uAC1C \uC911 ${PAPER_BANKS}\uAC1C\uB9CC \uD45C\uC2DC\uD588\uC2B5\uB2C8\uB2E4. \uB098\uBA38\uC9C0\uB294 \uC804\uC0B0 \uAE30\uB85D\uC5D0 \uC788\uC2B5\uB2C8\uB2E4.`, ""]);
+  if (d["opinion"]) for (const l of wrap(d["opinion"], 58)) lines2.push([l, ""]);
   const top = bad.length ? 923 : 908, max = bad.length ? 6 : 7;
-  const shown = lines.length > max ? [...lines.slice(0, max - 1), ["\u2026 \uC774\uD558 \uB0B4\uC6A9\uC740 \uC804\uC0B0 \uAE30\uB85D\uC5D0 \uC788\uC2B5\uB2C8\uB2E4.", ""]] : lines;
+  const shown = lines2.length > max ? [...lines2.slice(0, max - 1), ["\u2026 \uC774\uD558 \uB0B4\uC6A9\uC740 \uC804\uC0B0 \uAE30\uB85D\uC5D0 \uC788\uC2B5\uB2C8\uB2E4.", ""]] : lines2;
   shown.forEach(([l, r], i) => {
     text(l, L + 14, top + i * 15.5, 12, "start", PEN, 600);
     text(r, 444, top + i * 15.5, 12, "start", PEN, 600);
@@ -829,8 +829,8 @@ function paper2({ rec, photo }) {
   text("3. \uC885\uD569\uC758\uACAC", L, 888, 13, "start", "#111", 700);
   box(L, 896, W, 118);
   text("\u203B \uD310\uC815\uBC29\uBC95 : 3\uC0C1 \uBE44\uAD50\uBC95", L + 8, 914, 12, "start");
-  const lines = [`\u203B \uD310\uC815\uACB0\uACFC : ${summary(rec)}`, ...defects2(rec).map((x) => `\xD7 ${x.label}: ${x.note || "\uB0B4\uC6A9 \uC5C6\uC74C"} \u2192 ${x.fixed ? `${x.fixNote || "\uC870\uCE58 \uC644\uB8CC"}${x.fixDate ? ` (${x.fixDate} \uC644\uB8CC)` : ""}` : "\uBBF8\uC870\uCE58"}`), d["opinion"] ?? ""].filter(Boolean).flatMap((s) => wrap(s, 59));
-  (lines.length > 6 ? [...lines.slice(0, 5), "\u2026 \uC774\uD558 \uB0B4\uC6A9\uC740 \uC804\uC0B0 \uAE30\uB85D\uC5D0 \uC788\uC2B5\uB2C8\uB2E4."] : lines).forEach((l, i) => text(l, L + 8, 930 + i * 15.5, 12, "start", PEN, 600));
+  const lines2 = [`\u203B \uD310\uC815\uACB0\uACFC : ${summary(rec)}`, ...defects2(rec).map((x) => `\xD7 ${x.label}: ${x.note || "\uB0B4\uC6A9 \uC5C6\uC74C"} \u2192 ${x.fixed ? `${x.fixNote || "\uC870\uCE58 \uC644\uB8CC"}${x.fixDate ? ` (${x.fixDate} \uC644\uB8CC)` : ""}` : "\uBBF8\uC870\uCE58"}`), d["opinion"] ?? ""].filter(Boolean).flatMap((s) => wrap(s, 59));
+  (lines2.length > 6 ? [...lines2.slice(0, 5), "\u2026 \uC774\uD558 \uB0B4\uC6A9\uC740 \uC804\uC0B0 \uAE30\uB85D\uC5D0 \uC788\uC2B5\uB2C8\uB2E4."] : lines2).forEach((l, i) => text(l, L + 8, 930 + i * 15.5, 12, "start", PEN, 600));
   text("4. \uD310\uC815\uAE30\uC900", L, 1034, 13, "start", "#111", 700);
   cell2("3\uC0C1 \uBE44\uAD50\uBC95", L, 1041, 126, 22);
   box(166, 1041, 621, 22);
@@ -1039,8 +1039,8 @@ function paper3({ rec }) {
   });
   text("\uC885\uD569 \uC758\uACAC", L, 472, 13, "start", "#111", 700);
   box(L, 480, W, 172);
-  const rows = ROWS2.filter((n) => active2(rec, n)), lines = [...rows.map((n) => `${nameOf(rec, n)}: ${lineOf(rec, n)}`), ...rows.filter((n) => harmonic(rec, n)).map((n) => `[\uCC38\uACE0] ${nameOf(rec, n)} ${harmonic(rec, n)}. \uACE0\uC2DC \uD310\uC815\uC5D0\uB294 \uD3EC\uD568\uD558\uC9C0 \uC54A\uC74C`), ...d["re.date"] || d["re.result"] ? [`\uC7AC\uCE21\uC815 \uC608\uC815\uC77C : ${d["re.date"] || "-"}    \uC7AC\uCE21\uC815 \uACB0\uACFC : ${d["re.result"] || "-"}`] : [], d["opinion"] ?? ""].filter(Boolean).flatMap((s) => wrap(s, 59));
-  (lines.length > 10 ? [...lines.slice(0, 9), "\u2026 \uC774\uD558 \uB0B4\uC6A9\uC740 \uC804\uC0B0 \uAE30\uB85D\uC5D0 \uC788\uC2B5\uB2C8\uB2E4."] : lines).forEach((l, i) => text(l, L + 8, 499 + i * 16, 12, "start", PEN, 600));
+  const rows = ROWS2.filter((n) => active2(rec, n)), lines2 = [...rows.map((n) => `${nameOf(rec, n)}: ${lineOf(rec, n)}`), ...rows.filter((n) => harmonic(rec, n)).map((n) => `[\uCC38\uACE0] ${nameOf(rec, n)} ${harmonic(rec, n)}. \uACE0\uC2DC \uD310\uC815\uC5D0\uB294 \uD3EC\uD568\uD558\uC9C0 \uC54A\uC74C`), ...d["re.date"] || d["re.result"] ? [`\uC7AC\uCE21\uC815 \uC608\uC815\uC77C : ${d["re.date"] || "-"}    \uC7AC\uCE21\uC815 \uACB0\uACFC : ${d["re.result"] || "-"}`] : [], d["opinion"] ?? ""].filter(Boolean).flatMap((s) => wrap(s, 59));
+  (lines2.length > 10 ? [...lines2.slice(0, 9), "\u2026 \uC774\uD558 \uB0B4\uC6A9\uC740 \uC804\uC0B0 \uAE30\uB85D\uC5D0 \uC788\uC2B5\uB2C8\uB2E4."] : lines2).forEach((l, i) => text(l, L + 8, 499 + i * 16, 12, "start", PEN, 600));
   text("\uD310\uC815 \uAE30\uC900", L, 674, 13, "start", "#111", 700);
   const Y = 682, h = 20;
   cell2("\uAD6C\uBD84", L, Y, 316, 22);
@@ -1129,7 +1129,7 @@ var PLAN = [
 ];
 var COVERED = PLAN.flatMap((p) => p[3]);
 var RANK = ["bad", "warn", "none", "ok", "unused"];
-var cell = (lines) => ({ state: RANK.find((s) => lines.some((l) => l.state === s)) ?? "unused", lines: [...lines].sort((a, b) => RANK.indexOf(a.state) - RANK.indexOf(b.state)) });
+var cell = (lines2) => ({ state: RANK.find((s) => lines2.some((l) => l.state === s)) ?? "unused", lines: [...lines2].sort((a, b) => RANK.indexOf(a.state) - RANK.indexOf(b.state)) });
 function itemLine(rec, key2) {
   const d = rec.data, v = (d[key2] ?? "").trim(), i = ITEMS.find((x) => x.key === key2), both = COVERED.some((k) => k !== key2 && k.split(".")[1] === i.label), name2 = both ? `${key2.startsWith("hv.") ? "\uACE0\uC555" : "\uC800\uC555"} ${i.label}` : i.label;
   if (v === "/") return { state: "unused", name: name2, text: "\uD574\uB2F9 \uC5C6\uC74C" };
@@ -1291,10 +1291,10 @@ function ticks(lo, hi) {
     if (v >= hi - step * 1e-6) return out;
   }
 }
-function chart(id, title, unit, ms, lines, kind, o = {}) {
-  const all = ms.flatMap((m) => kind === "bar" ? [lines.reduce((a, l) => a + (l.at(m) ?? 0), 0)] : lines.map((l) => l.at(m)).filter((x2) => x2 !== null));
+function chart(id, title, unit, ms, lines2, kind, o = {}) {
+  const all = ms.flatMap((m) => kind === "bar" ? [lines2.reduce((a, l) => a + (l.at(m) ?? 0), 0)] : lines2.map((l) => l.at(m)).filter((x2) => x2 !== null));
   const head = `<h3>${esc(title)} <small>${esc(unit)}</small></h3>`;
-  if (!ms.some((m) => lines.some((l) => l.at(m) !== null))) return `<figure class="viz">${head}<p class="hint">\uADF8\uB9B4 \uAC12\uC774 \uC544\uC9C1 \uC5C6\uC2B5\uB2C8\uB2E4.</p></figure>`;
+  if (!ms.some((m) => lines2.some((l) => l.at(m) !== null))) return `<figure class="viz">${head}<p class="hint">\uADF8\uB9B4 \uAC12\uC774 \uC544\uC9C1 \uC5C6\uC2B5\uB2C8\uB2E4.</p></figure>`;
   if (o.ref) all.push(o.ref[0]);
   const t = ticks(o.zero ? 0 : Math.min(...all), Math.max(...all)), lo = t[0], hi = t[t.length - 1], band = (X1 - X0) / ms.length;
   const x = (i) => X0 + band * (i + 0.5), y = (v) => Y1 - (v - lo) / (hi - lo) * (Y1 - Y0), f = (n) => n.toFixed(1), s = [];
@@ -1304,17 +1304,17 @@ function chart(id, title, unit, ms, lines, kind, o = {}) {
     if ((ms.length - 1 - i) % every === 0) s.push(`<text x="${f(x(i))}" y="${Y1 + 18}" text-anchor="middle">${name(m.ym)}</text>`);
   });
   if (kind === "bar") ms.forEach((m, i) => {
-    const w = Math.min(24, band * 0.66), v = lines.map((l) => l.at(m) ?? 0), top = v.reduce((a, b, j) => b > 0 ? j : a, -1);
+    const w = Math.min(24, band * 0.66), v = lines2.map((l) => l.at(m) ?? 0), top = v.reduce((a, b, j) => b > 0 ? j : a, -1);
     let base = 0;
     v.forEach((n, j) => {
       if (n <= 0) return;
       const a = y(base), b = y(base + n) + (j === top ? 0 : 2), l = x(i) - w / 2, r = j === top ? Math.min(4, a - b, w / 2) : 0;
       base += n;
-      if (a - b > 0.2) s.push(`<path class="s${lines[j].color}" d="M${f(l)} ${f(a)}V${f(b + r)}Q${f(l)} ${f(b)} ${f(l + r)} ${f(b)}H${f(l + w - r)}Q${f(l + w)} ${f(b)} ${f(l + w)} ${f(b + r)}V${f(a)}Z"/>`);
+      if (a - b > 0.2) s.push(`<path class="s${lines2[j].color}" d="M${f(l)} ${f(a)}V${f(b + r)}Q${f(l)} ${f(b)} ${f(l + r)} ${f(b)}H${f(l + w - r)}Q${f(l + w)} ${f(b)} ${f(l + w)} ${f(b + r)}V${f(a)}Z"/>`);
     });
   });
   if (o.ref) s.push(`<line class="ref" x1="${X0}" x2="${X1}" y1="${f(y(o.ref[0]))}" y2="${f(y(o.ref[0]))}"/><text x="${X1}" y="${f(y(o.ref[0]) + (o.ref[0] > (lo + hi) / 2 ? 14 : -6))}" text-anchor="end">${esc(o.ref[1])}</text>`);
-  if (kind === "line") for (const l of lines) {
+  if (kind === "line") for (const l of lines2) {
     let d = "", pen = false, end = null;
     ms.forEach((m, i) => {
       const v = l.at(m);
@@ -1331,10 +1331,10 @@ function chart(id, title, unit, ms, lines, kind, o = {}) {
   }
   s.push(`<line class="hair" y1="${Y0}" y2="${Y1}" visibility="hidden"/>`);
   ms.forEach((m, i) => {
-    const v = lines.map((l) => l.at(m)), say2 = [...lines.map((l, j) => `${l.name ? l.name + " " : ""}${v[j] === null ? "-" : fmt(v[j], o.digits ?? 0)}`), ...kind === "bar" && lines.length > 1 && v.every((n) => n !== null) ? [`\uD569\uACC4 ${fmt(v.reduce((a, b) => a + b, 0), 0)}`] : []].join(" \xB7 ");
+    const v = lines2.map((l) => l.at(m)), say2 = [...lines2.map((l, j) => `${l.name ? l.name + " " : ""}${v[j] === null ? "-" : fmt(v[j], o.digits ?? 0)}`), ...kind === "bar" && lines2.length > 1 && v.every((n) => n !== null) ? [`\uD569\uACC4 ${fmt(v.reduce((a, b) => a + b, 0), 0)}`] : []].join(" \xB7 ");
     s.push(`<rect class="hit" tabindex="0" role="img" data-tip="${esc(`${m.ym.replace("-", "\uB144 ")}\uC6D4: ${say2} ${unit}`)}" data-x="${f(x(i))}" aria-label="${esc(`${m.ym}: ${say2} ${unit}`)}" x="${f(X0 + band * i)}" y="0" width="${f(band)}" height="${H}"/>`);
   });
-  const legend = lines.length > 1 ? `<div class="legend">${lines.map((l) => `<span><i class="k${l.color}"></i>${esc(l.name)}</span>`).join("")}</div>` : "";
+  const legend = lines2.length > 1 ? `<div class="legend">${lines2.map((l) => `<span><i class="k${l.color}"></i>${esc(l.name)}</span>`).join("")}</div>` : "";
   return `<figure class="viz" id="${id}">${head}${legend}<svg viewBox="0 0 ${W2} ${H}">${s.join("")}</svg><p class="tip" aria-live="polite">\uB2EC\uC744 \uB204\uB974\uBA74 \uAC12\uC774 \uB098\uC635\uB2C8\uB2E4.</p></figure>`;
 }
 function dashboard(list, picked, c, recs) {
@@ -1367,14 +1367,13 @@ function dashboard(list, picked, c, recs) {
 }
 
 // src/version.ts
-var VERSION = "0.14.0";
-var BUILD = 18;
+var VERSION = "0.15.0";
+var BUILD = 19;
 var RELEASED = "2026-12-30";
 var CHANGES = [
-  "\uAD6C\uC131\uC0AC\uC5C5\uC790\uB9C8\uB2E4 \uC790\uAE30 \uC218\uC6A9\uAC00\uB9CC \uBCF4\uC774\uACE0, \uAD00\uB9AC\uC790\uB294 \uBAA8\uB450 \uBD05\uB2C8\uB2E4",
-  "\uAD00\uB9AC\uC790\uC6A9 \uD1B5\uD569 \uD604\uD669: \uAD6C\uC131\uC6D0\uBCC4 \uC9C4\uD589, \uB0A8\uC740 \uBC29\uBB38, \uBBF8\uC870\uCE58 \uBD80\uC801\uD569",
-  "\uC791\uC131\uC790\uC758 \uC774\uBA54\uC77C\uACFC \uC804\uD654\uBC88\uD638\uB97C \uB4F1\uB85D\uD558\uBA74 \uBA54\uC77C \uB05D\uC778\uC0AC\uC640 \uCC38\uC870\uC5D0 \uB4E4\uC5B4\uAC11\uB2C8\uB2E4",
-  "\uBA54\uC77C \uD654\uBA74\uC5D0 \uBC1B\uB294 \uC0AC\uB78C \uC8FC\uC18C \uBCF5\uC0AC \uB2E8\uCD94\uB97C \uB123\uC5C8\uC2B5\uB2C8\uB2E4"
+  "\uBA54\uC77C\uC744 Gmail\uB85C \uBC14\uB85C \uBCF4\uB0C5\uB2C8\uB2E4. \uBC1B\uB294 \uC0AC\uB78C, \uCC38\uC870, PDF\uAC00 \uBAA8\uB450 \uC790\uB3D9\uC73C\uB85C \uB4E4\uC5B4\uAC11\uB2C8\uB2E4",
+  "\uB2F5\uC7A5\uC740 \uC791\uC131\uC790\uC758 \uC774\uBA54\uC77C\uB85C \uC624\uAC8C \uD569\uB2C8\uB2E4",
+  "\uAD6C\uC131\uC0AC\uC5C5\uC790\uB9C8\uB2E4 \uC790\uAE30 \uC218\uC6A9\uAC00\uB9CC \uBCF4\uC774\uACE0, \uAD00\uB9AC\uC790\uB294 \uD1B5\uD569 \uD604\uD669\uC5D0\uC11C \uBAA8\uB450 \uBD05\uB2C8\uB2E4"
 ];
 
 // src/core/history.ts
@@ -1950,10 +1949,12 @@ async function pool(list, work) {
 
 // src/core/google.ts
 var SCOPE = "https://www.googleapis.com/auth/drive.file";
+var MAIL = "https://www.googleapis.com/auth/gmail.send";
 var pass = null;
 var script = null;
 var configured = () => DRIVE_CLIENT_ID !== "";
 var token = () => pass && pass.until > Date.now() ? pass.token : null;
+var canMail = () => !!token() && !!pass?.mail;
 var forget = () => {
   pass = null;
 };
@@ -1970,18 +1971,19 @@ function ready() {
     document.head.append(s);
   });
 }
-async function login(hint) {
+async function login(hint, mail = false) {
   await ready();
   const g2 = globalThis.google.accounts.oauth2;
   await new Promise((ok, no) => {
     g2.initTokenClient({
       client_id: DRIVE_CLIENT_ID,
-      scope: SCOPE,
+      scope: mail ? `${SCOPE} ${MAIL}` : SCOPE,
       ...hint ? { login_hint: hint } : {},
       callback: (r) => {
         if (r.error) return no(new Error(r.error === "access_denied" ? "\uAD6C\uAE00 \uB85C\uADF8\uC778\uC5D0\uC11C \uD5C8\uC6A9\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4" : `\uAD6C\uAE00 \uB85C\uADF8\uC778 \uC624\uB958: ${r.error}`));
         if (!g2.hasGrantedAllScopes(r, SCOPE)) return no(new Error("\uB4DC\uB77C\uC774\uBE0C \uAD8C\uD55C\uC774 \uCCB4\uD06C\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uB2E4\uC2DC \uC5F0\uACB0\uD558\uBA74\uC11C \uCCB4\uD06C\uD574 \uC8FC\uC138\uC694"));
-        pass = { token: r.access_token, until: Date.now() + (Number(r.expires_in) - 60) * 1e3 };
+        pass = { token: r.access_token, until: Date.now() + (Number(r.expires_in) - 60) * 1e3, mail: g2.hasGrantedAllScopes(r, MAIL) };
+        if (mail && !pass.mail) return no(new Error("\uBA54\uC77C \uBCF4\uB0B4\uAE30 \uAD8C\uD55C\uC774 \uCCB4\uD06C\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uB2E4\uC2DC \uB204\uB974\uACE0 \uCCB4\uD06C\uD574 \uC8FC\uC138\uC694"));
         ok();
       },
       error_callback: (e) => no(new Error(e.type === "popup_failed_to_open" ? "\uB85C\uADF8\uC778 \uCC3D\uC774 \uB9C9\uD614\uC2B5\uB2C8\uB2E4. \uBE0C\uB77C\uC6B0\uC800\uC5D0\uC11C \uC774 \uC0AC\uC774\uD2B8\uC758 \uD31D\uC5C5\uC744 \uD5C8\uC6A9\uD574 \uC8FC\uC138\uC694" : "\uAD6C\uAE00 \uB85C\uADF8\uC778\uC744 \uB9C8\uCE58\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4"))
@@ -2018,6 +2020,71 @@ function mailto(m) {
   const make = (body) => `mailto:${list(m.to)}?${[list(m.cc) && `cc=${list(m.cc)}`, `subject=${e(m.subject)}`, body && `body=${e(body.replace(/\r?\n/g, "\r\n"))}`].filter(Boolean).join("&")}`;
   const full = make(m.body);
   return full.length <= 2e3 ? { url: full, cut: false } : { url: make(""), cut: true };
+}
+
+// src/core/gmail.ts
+var URL_SEND = "https://gmail.googleapis.com/upload/gmail/v1/users/me/messages/send?uploadType=media";
+var MAX_PDF = 17e6;
+var b64 = (b) => {
+  let s = "";
+  for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768));
+  return btoa(s);
+};
+var lines = (s) => s.replace(/.{76}/g, "$&\r\n").replace(/\r\n$/, "");
+var utf = (s) => new TextEncoder().encode(s);
+function word(text) {
+  const out = [];
+  let part = "";
+  for (const ch of text.replace(/[\r\n\0]+/g, " ")) {
+    if (utf(part + ch).length > 42) {
+      out.push(part);
+      part = "";
+    }
+    part += ch;
+  }
+  return [...out, part].map((p) => `=?UTF-8?B?${b64(utf(p))}?=`).join("\r\n ");
+}
+function mime(m, reply, name2, pdf, mark2 = "esi" + crypto.randomUUID().replace(/-/g, "")) {
+  const to = emails(m.to).ok, cc = emails(m.cc).ok.filter((x) => !to.includes(x)), back = emails(reply).ok[0];
+  if (!to.length) throw new Error("\uBC1B\uB294 \uC0AC\uB78C \uC774\uBA54\uC77C\uC744 \uC801\uC73C\uC138\uC694");
+  const file = encodeURIComponent(name2.replace(/[\r\n"]/g, "")).replace(/['()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+  return [
+    `To: ${to.join(",\r\n ")}`,
+    ...cc.length ? [`Cc: ${cc.join(",\r\n ")}`] : [],
+    ...back ? [`Reply-To: ${back}`] : [],
+    `Subject: ${word(m.subject)}`,
+    "MIME-Version: 1.0",
+    `Content-Type: multipart/mixed; boundary="${mark2}"`,
+    "",
+    `--${mark2}`,
+    "Content-Type: text/plain; charset=UTF-8",
+    "Content-Transfer-Encoding: base64",
+    "",
+    lines(b64(utf(m.body.replace(/\r?\n/g, "\r\n")))),
+    `--${mark2}`,
+    `Content-Type: application/pdf; name="${word(name2)}"`,
+    "Content-Transfer-Encoding: base64",
+    `Content-Disposition: attachment; filename*=UTF-8''${file}`,
+    "",
+    lines(b64(pdf)),
+    `--${mark2}--`,
+    ""
+  ].join("\r\n");
+}
+async function sendMail(token2, raw, http = (...a) => fetch(...a)) {
+  let r;
+  try {
+    r = await http(URL_SEND, { method: "POST", headers: { Authorization: `Bearer ${token2}`, "Content-Type": "message/rfc822" }, body: raw });
+  } catch {
+    throw new Error("\uB2F5\uC744 \uBC1B\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uC774\uBBF8 \uBCF4\uB0B4\uC84C\uC744 \uC218 \uC788\uC73C\uB2C8 Gmail\uC758 \uBCF4\uB0B8\uD3B8\uC9C0\uD568\uC744 \uBA3C\uC800 \uD655\uC778\uD558\uC138\uC694");
+  }
+  if (r.ok) return;
+  const why = await r.text().catch(() => "");
+  if (r.status === 401) throw new Error("\uAD6C\uAE00 \uB85C\uADF8\uC778\uC774 \uD480\uB838\uC2B5\uB2C8\uB2E4. \uB2E4\uC2DC \uB20C\uB7EC \uB85C\uADF8\uC778\uD558\uC138\uC694");
+  if (/accessNotConfigured|SERVICE_DISABLED|has not been used/i.test(why)) throw new Error("\uAD6C\uAE00 \uC124\uC815\uC5D0\uC11C Gmail \uAE30\uB2A5\uC774 \uC544\uC9C1 \uCF1C\uC9C0\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4");
+  if (/insufficient/i.test(why)) throw new Error("\uBA54\uC77C \uBCF4\uB0B4\uAE30 \uAD8C\uD55C\uC774 \uC5C6\uC2B5\uB2C8\uB2E4. \uB2E4\uC2DC \uB20C\uB7EC \uAD8C\uD55C\uC744 \uCCB4\uD06C\uD574 \uC8FC\uC138\uC694");
+  if (r.status === 429 || /limit|quota/i.test(why)) throw new Error("\uAD6C\uAE00\uC758 \uBCF4\uB0B4\uAE30 \uD55C\uB3C4\uC5D0 \uAC78\uB838\uC2B5\uB2C8\uB2E4. \uC7A0\uC2DC \uB4A4\uC5D0 \uB2E4\uC2DC \uD558\uC138\uC694");
+  throw new Error(r.status >= 500 ? "\uAD6C\uAE00 \uC11C\uBC84 \uC624\uB958\uC785\uB2C8\uB2E4. \uC774\uBBF8 \uBCF4\uB0B4\uC84C\uC744 \uC218 \uC788\uC73C\uB2C8 \uBCF4\uB0B8\uD3B8\uC9C0\uD568\uC744 \uBA3C\uC800 \uD655\uC778\uD558\uC138\uC694" : `Gmail \uC624\uB958 ${r.status}`);
 }
 
 // src/core/pdf.ts
@@ -2476,15 +2543,18 @@ var mailPdf = null;
 function mailView(id) {
   const r = mine().inspections.find((x) => x.id === id && x.status === "done");
   if (!r) return '<p class="hint">\uD655\uC815\uD55C \uAE30\uB85D\uB9CC \uBA54\uC77C\uB85C \uBCF4\uB0BC \uC218 \uC788\uC2B5\uB2C8\uB2E4.</p>';
-  const c = customers.find((x) => x.id === r.customerId) ?? r.customer, m = draft(r, moduleOf(r.module).title, moduleOf(r.module).defects(r).filter((d) => !d.fixed).length, c, staff.find((s) => s.id === c.staff && !s.gone), writer() ?? void 0), p = phone();
+  const c = customers.find((x) => x.id === r.customerId) ?? r.customer, m = draft(r, moduleOf(r.module).title, moduleOf(r.module).defects(r).filter((d) => !d.fixed).length, c, staff.find((s) => s.id === c.staff && !s.gone), writer() ?? void 0), p = phone(), g2 = !!(onDrive() && linked()), sent = local.get("esi.sent." + id);
   const f = (k, t, more = "") => `<label class="fld"><span>${t}</span><i><input id="m-${k}" ${more} value="${esc(m[k])}"></i></label>`, mail = 'type="text" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false"';
+  if (g2) void ready().catch(() => {
+  });
   return `<header class="hero small"><a href="#form-${esc(id)}">\uC591\uC2DD</a><h1>\uBA54\uC77C \uBCF4\uB0B4\uAE30</h1><p>${esc(r.customer.name)} \xB7 ${esc(r.date)} \xB7 ${esc(moduleOf(r.module).title)}</p></header>
   <section>${m.to ? "" : `<p class="find warn">\uB4F1\uB85D\uB41C \uB2F4\uB2F9\uC790 \uC774\uBA54\uC77C\uC774 \uC5C6\uC2B5\uB2C8\uB2E4. \uC544\uB798\uC5D0 \uC9C1\uC811 \uC801\uAC70\uB098, \uC218\uC6A9\uAC00 \uC815\uBCF4\uC5D0 \uB4F1\uB85D\uD558\uBA74 \uB2E4\uC74C\uBD80\uD130 \uC790\uB3D9\uC73C\uB85C \uCC44\uC6CC\uC9D1\uB2C8\uB2E4.</p>`}
   ${f("to", "\uBC1B\uB294 \uC0AC\uB78C (\uC27C\uD45C\uB85C \uC5EC\uB7EC \uBA85)", mail)}<div class="acts"><button type="button" class="btn line" data-copy="to">\uBC1B\uB294 \uC0AC\uB78C \uC8FC\uC18C \uBCF5\uC0AC</button></div>${f("cc", "\uCC38\uC870 (\uC791\uC131\uC790)", mail)}${f("subject", "\uC81C\uBAA9")}
   <label class="fld"><span>\uB0B4\uC6A9</span><i><textarea id="m-body" rows="9">${esc(m.body)}</textarea></i></label>
   <p class="hint">\uCCA8\uBD80: ${esc(pdfName(r))} <span id="m-ready">(\uB9CC\uB4DC\uB294 \uC911)</span></p>
-  <div class="acts"><button type="button" class="btn" data-mail="${p ? "share" : "pc"}" disabled>${p ? "PDF \uCCA8\uBD80\uD574\uC11C \uBCF4\uB0B4\uAE30" : "PDF \uBC1B\uACE0 \uBA54\uC77C \uC4F0\uAE30"}</button>${p ? '<button type="button" class="btn line" data-mail="write" disabled>\uBA54\uC77C \uC571\uB9CC \uC5F4\uAE30</button>' : ""}</div>
-  <p class="hint">${p ? "<b>PDF \uCCA8\uBD80\uD574\uC11C \uBCF4\uB0B4\uAE30</b>: \uACF5\uC720 \uCC3D\uC5D0\uC11C \uBA54\uC77C \uC571\uC744 \uACE0\uB974\uBA74 PDF\uC640 \uB0B4\uC6A9\uC774 \uB4E4\uC5B4\uAC11\uB2C8\uB2E4. \uD734\uB300\uD3F0\uC758 \uACF5\uC720 \uCC3D\uC740 \uBC1B\uB294 \uC0AC\uB78C\uC744 \uBA54\uC77C \uC571\uC5D0 \uB118\uAE30\uC9C0 \uBABB\uD569\uB2C8\uB2E4. \uC8FC\uC18C\uB97C \uBCF5\uC0AC\uD574 \uB450\uB2C8, \uBA54\uC77C\uC758 \uBC1B\uB294\uC0AC\uB78C \uCE78\uC744 \uAE38\uAC8C \uB20C\uB7EC <b>\uBD99\uC5EC\uB123\uAE30</b> \uD558\uC138\uC694.<br><b>\uBA54\uC77C \uC571\uB9CC \uC5F4\uAE30</b>: \uBC1B\uB294 \uC0AC\uB78C\uACFC \uCC38\uC870\uAE4C\uC9C0 \uCC44\uC6CC\uC9C0\uC9C0\uB9CC PDF\uB294 \uC9C1\uC811 \uCCA8\uBD80\uD574\uC57C \uD569\uB2C8\uB2E4." : "PDF\uB97C \uB2E4\uC6B4\uB85C\uB4DC \uD3F4\uB354\uC5D0 \uC800\uC7A5\uD558\uACE0 \uBA54\uC77C \uC571\uC744 \uC5FD\uB2C8\uB2E4. \uBC1B\uC740 PDF\uB97C \uBA54\uC77C\uC5D0 \uCCA8\uBD80\uD558\uC138\uC694. \uBA54\uC77C \uC571\uC774 \uC5F4\uB9AC\uC9C0 \uC54A\uC73C\uBA74 \uC708\uB3C4\uC6B0 \uC124\uC815\uC758 \uAE30\uBCF8 \uC571\uC5D0\uC11C \uBA54\uC77C \uC571\uC744 \uC815\uD574 \uC8FC\uC138\uC694."}<br>\uB9C8\uC9C0\uB9C9 \uBCF4\uB0B4\uAE30\uB294 \uBA54\uC77C \uC571\uC5D0\uC11C \uC9C1\uC811 \uB204\uB985\uB2C8\uB2E4.</p></section>`;
+  ${sent ? `<p class="find info">\uC774 \uAE30\uAE30\uC5D0\uC11C \uC774\uBBF8 \uBCF4\uB0C8\uC2B5\uB2C8\uB2E4: ${esc(sent)}</p>` : ""}${g2 ? `<div class="acts"><button type="button" class="btn" data-mail="gmail" disabled>Gmail\uB85C \uBC14\uB85C \uBCF4\uB0B4\uAE30</button></div><p class="hint">\uB204\uB974\uBA74 <b>${esc(linked())}</b> \uACC4\uC815\uC5D0\uC11C \uC704 \uB0B4\uC6A9 \uADF8\uB300\uB85C \uBC14\uB85C \uB098\uAC11\uB2C8\uB2E4. PDF, \uBC1B\uB294 \uC0AC\uB78C, \uCC38\uC870\uAC00 \uBAA8\uB450 \uB4E4\uC5B4\uAC11\uB2C8\uB2E4. \uCC98\uC74C \uD55C \uBC88\uC740 \uBA54\uC77C \uBCF4\uB0B4\uAE30 \uAD8C\uD55C\uC744 \uBB3B\uC2B5\uB2C8\uB2E4.</p><h3>\uB2E4\uB978 \uBC29\uBC95</h3>` : onDrive() ? '<p class="hint">\uAD00\uB9AC \uD654\uBA74\uC5D0\uC11C \uAD6C\uAE00 \uB4DC\uB77C\uC774\uBE0C\uB97C \uC5F0\uACB0\uD558\uBA74 \uBC1B\uB294 \uC0AC\uB78C\uACFC PDF\uAE4C\uC9C0 \uB123\uC5B4 Gmail\uB85C \uBC14\uB85C \uBCF4\uB0BC \uC218 \uC788\uC2B5\uB2C8\uB2E4.</p>' : ""}
+  <div class="acts"><button type="button" class="btn${g2 ? " line" : ""}" data-mail="${p ? "share" : "pc"}" disabled>${p ? "PDF \uCCA8\uBD80\uD574\uC11C \uBCF4\uB0B4\uAE30" : "PDF \uBC1B\uACE0 \uBA54\uC77C \uC4F0\uAE30"}</button>${p ? '<button type="button" class="btn line" data-mail="write" disabled>\uBA54\uC77C \uC571\uB9CC \uC5F4\uAE30</button>' : ""}</div>
+  <p class="hint">${p ? "<b>PDF \uCCA8\uBD80\uD574\uC11C \uBCF4\uB0B4\uAE30</b>: \uACF5\uC720 \uCC3D\uC5D0\uC11C \uBA54\uC77C \uC571\uC744 \uACE0\uB974\uBA74 PDF\uC640 \uB0B4\uC6A9\uC774 \uB4E4\uC5B4\uAC11\uB2C8\uB2E4. \uD734\uB300\uD3F0\uC758 \uACF5\uC720 \uCC3D\uC740 \uBC1B\uB294 \uC0AC\uB78C\uC744 \uBA54\uC77C \uC571\uC5D0 \uB118\uAE30\uC9C0 \uBABB\uD569\uB2C8\uB2E4. \uC8FC\uC18C\uB97C \uBCF5\uC0AC\uD574 \uB450\uB2C8, \uBA54\uC77C\uC758 \uBC1B\uB294\uC0AC\uB78C \uCE78\uC744 \uAE38\uAC8C \uB20C\uB7EC <b>\uBD99\uC5EC\uB123\uAE30</b> \uD558\uC138\uC694.<br><b>\uBA54\uC77C \uC571\uB9CC \uC5F4\uAE30</b>: \uBC1B\uB294 \uC0AC\uB78C\uACFC \uCC38\uC870\uAE4C\uC9C0 \uCC44\uC6CC\uC9C0\uC9C0\uB9CC PDF\uB294 \uC9C1\uC811 \uCCA8\uBD80\uD574\uC57C \uD569\uB2C8\uB2E4." : "PDF\uB97C \uB2E4\uC6B4\uB85C\uB4DC \uD3F4\uB354\uC5D0 \uC800\uC7A5\uD558\uACE0 \uBA54\uC77C \uC571\uC744 \uC5FD\uB2C8\uB2E4. \uBC1B\uC740 PDF\uB97C \uBA54\uC77C\uC5D0 \uCCA8\uBD80\uD558\uC138\uC694. \uBA54\uC77C \uC571\uC774 \uC5F4\uB9AC\uC9C0 \uC54A\uC73C\uBA74 \uC708\uB3C4\uC6B0 \uC124\uC815\uC758 \uAE30\uBCF8 \uC571\uC5D0\uC11C \uBA54\uC77C \uC571\uC744 \uC815\uD574 \uC8FC\uC138\uC694."}<br>\uC774 \uBC29\uBC95\uC740 \uB9C8\uC9C0\uB9C9 \uBCF4\uB0B4\uAE30\uB97C \uBA54\uC77C \uC571\uC5D0\uC11C \uC9C1\uC811 \uB204\uB985\uB2C8\uB2E4.</p></section>`;
 }
 async function mailReady(id) {
   const r = inspections.find((x) => x.id === id && x.status === "done"), note2 = $("#m-ready");
@@ -2518,6 +2588,7 @@ async function mailGo(how) {
     $("#m-to").focus();
     return;
   }
+  if (how === "gmail") return gmailGo(id, r, m, mailPdf.data);
   if (how === "share") {
     void navigator.clipboard?.writeText(emails(m.to).ok.join(", ")).then(() => say("\uBC1B\uB294 \uC0AC\uB78C \uC8FC\uC18C\uB97C \uBCF5\uC0AC\uD588\uC2B5\uB2C8\uB2E4. \uBA54\uC77C\uC758 \uBC1B\uB294\uC0AC\uB78C \uCE78\uC5D0 \uBD99\uC5EC \uB123\uC73C\uC138\uC694"), () => say("\uC8FC\uC18C\uB97C \uBCF5\uC0AC\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uBC1B\uB294 \uC0AC\uB78C\uC740 \uC9C1\uC811 \uC801\uC5B4 \uC8FC\uC138\uC694", true));
     const n = native(), name2 = pdfName(r), files = [new File([mailPdf.data], name2, { type: "application/pdf" })];
@@ -2544,6 +2615,55 @@ async function mailGo(how) {
   document.body.append(a);
   a.click();
   a.remove();
+}
+async function gmailGo(id, r, m, pdf) {
+  const all = main.querySelectorAll("[data-mail]"), b = $("[data-mail=gmail]"), set = (t, off2) => {
+    b.textContent = t;
+    all.forEach((x) => x.disabled = off2);
+  };
+  if (!m.subject) {
+    say("\uC81C\uBAA9\uC744 \uC801\uC73C\uC138\uC694", true);
+    $("#m-subject").focus();
+    return;
+  }
+  if (pdf.size > MAX_PDF) {
+    say("PDF\uAC00 \uB108\uBB34 \uCEE4\uC11C Gmail\uB85C \uBCF4\uB0BC \uC218 \uC5C6\uC2B5\uB2C8\uB2E4", true);
+    return;
+  }
+  if (!navigator.onLine) {
+    say("\uC778\uD130\uB137 \uC5F0\uACB0\uC744 \uD655\uC778\uD558\uC138\uC694", true);
+    return;
+  }
+  const to = emails(m.to).ok.join(", ");
+  set("\uBCF4\uB0B4\uB294 \uC911\u2026", true);
+  try {
+    if (!canMail()) {
+      await login(linked(), true);
+      const who = await drive.who();
+      if (who !== linked()) {
+        forget();
+        driveState();
+        throw new Error(`\uC5F0\uACB0\uD55C \uACC4\uC815(${linked()})\uC774 \uC544\uB2CC ${who}(\uC73C)\uB85C \uB85C\uADF8\uC778\uD588\uC2B5\uB2C8\uB2E4`);
+      }
+      driveState();
+    }
+    const raw = mime(m, writer()?.email ?? "", pdfName(r), new Uint8Array(await pdf.arrayBuffer()));
+    try {
+      await sendMail(token(), raw);
+    } catch (e) {
+      if (/로그인이 풀|권한이 없/.test(e.message)) forget();
+      throw e;
+    }
+    const at = `${(/* @__PURE__ */ new Date()).toLocaleString("ko-KR")}, ${to}`;
+    local.set("esi.sent." + id, at);
+    say(`\uBCF4\uB0C8\uC2B5\uB2C8\uB2E4: ${to}`);
+    if (location.hash === "#mail-" + id) go("form-" + id);
+  } catch (e) {
+    set("Gmail\uB85C \uBC14\uB85C \uBCF4\uB0B4\uAE30", false);
+    driveState();
+    say(`\uBCF4\uB0B4\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. ${e.message}`, true);
+    console.error(e);
+  }
 }
 function defectsView() {
   const all = mine().inspections.flatMap((r) => moduleOf(r.module).defects(r).map((d) => ({ r, d }))).sort((a, b) => +a.d.fixed - +b.d.fixed || b.r.date.localeCompare(a.r.date));
