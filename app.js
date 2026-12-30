@@ -413,7 +413,7 @@ function sheet() {
 
 // src/config.ts
 var COMPANY = { name: "(\uC8FC)\uC2E0\uC6B0\uC774\uC5D0\uC2A4\uC528", tel: "031-374-9192" };
-var DRIVE_CLIENT_ID = "";
+var DRIVE_CLIENT_ID = "283590800151-8kiirnpvuieob0l04rltn55eeg4k6itq.apps.googleusercontent.com";
 
 // src/modules/monthly/paper.ts
 var PAPER_BANKS = 3;
@@ -1272,8 +1272,8 @@ function dashboard(list, picked, c, recs) {
 }
 
 // src/version.ts
-var VERSION = "0.8.0";
-var BUILD = 10;
+var VERSION = "0.8.1";
+var BUILD = 11;
 var RELEASED = "2026-12-30";
 var CHANGES = [
   "\uC804\uC6D0\uD488\uC9C8 \uCE21\uC815\uAE30\uB85D\uD45C(\uBCC4\uC9C0 8\uD638)\uB97C \uCD94\uAC00\uD588\uC2B5\uB2C8\uB2E4",
