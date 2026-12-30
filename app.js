@@ -151,10 +151,10 @@ function averagePf(rec) {
 }
 
 // src/modules/monthly/schema.ts
-var g = (key, title, items) => ({
-  key,
+var g = (key2, title, items) => ({
+  key: key2,
   title,
-  items: items.map((x, i) => typeof x === "string" ? { key: `${key}.${x}`, label: x } : { key: `${key}.${x[0]}`, label: x[0], ...x[1] })
+  items: items.map((x, i) => typeof x === "string" ? { key: `${key2}.${x}`, label: x } : { key: `${key2}.${x[0]}`, label: x[0], ...x[1] })
 });
 var GROUPS = [
   g("lv", "\uC800\uC555\uC124\uBE44", ["\uC778\uC785\uAD6C \uBC30\uC120", "\uBD84\xB7\uBC30\uC804\uBC18", "ACB, MCCB", ["\uB204\uC804\uCC28\uB2E8\uAE30", { added: true }], ["\uAC1C\uD3D0\uAE30", { added: true }], "\uBD80\uD558\uC124\uBE44\uBC30\uC120", "\uC804\uB3D9\uAE30", "\uCF58\uB374\uC11C", "\uC870\uBA85\uC7A5\uCE58", "\uAD6C\uB0B4 \uC804\uC120\uB85C", "\uC804\uC5F4\uC7A5\uCE58", "\uC804\uAE30\uC6A9\uC811\uAE30", "\uBD80\uD558\uC124\uBE44", "\uC811\uC9C0\uC124\uBE44", "\uAE30\uD0C0\uC124\uBE44"]),
@@ -184,25 +184,25 @@ var EDU = [
 ];
 var ITEMS = GROUPS.flatMap((x) => x.items);
 var oneLeak = (rec, b) => !!rec.data[`b${b}.leak`] && !PHASE_I.some((p) => rec.data[`b${b}.leak.${p}`]);
-function labelOf(key, rec) {
+function labelOf(key2, rec) {
   const names = { inspector: "\uC810\uAC80\uC790", kind: "\uC810\uAC80\uC885\uBCC4", visit: "\uC810\uAC80\uD69F\uC218", "visit.need": "\uC6D4 \uD544\uC694\uD69F\uC218", pf: "\uC5ED\uB960", "pf.day": "\uC5ED\uB960 \uC8FC\uAC04", "pf.night": "\uC5ED\uB960 \uC2EC\uC57C", peak: "\uCD5C\uB300\uC804\uB825 \uC9C0\uCE68", maxkw: "\uB2F9\uC6D4\uCD5C\uB300\uC804\uB825", opinion: "\uC810\uAC80\uACB0\uACFC", "sign.witness": "\uC810\uAC80\uC785\uD68C\uC790 \uC11C\uBA85", "sign.manager": "\uC548\uC804\uAD00\uB9AC\uC790 \uC11C\uBA85", witness: "\uC810\uAC80\uC785\uD68C\uC790", date: "\uC810\uAC80\uC77C" };
-  if (names[key]) return names[key];
-  const it = ITEMS.find((i) => i.key === key);
-  const group = GROUPS.find((x) => key.startsWith(x.key + "."));
+  if (names[key2]) return names[key2];
+  const it = ITEMS.find((i) => i.key === key2);
+  const group = GROUPS.find((x) => key2.startsWith(x.key + "."));
   if (it) return `${group.title} ${it.label}`;
   for (const [p, t] of [["note.", "\uBD80\uC801\uD569 \uB0B4\uC6A9"], ["fix.", "\uC870\uCE58 \uC644\uB8CC"], ["fixnote.", "\uC870\uCE58 \uB0B4\uC6A9"], ["fixdate.", "\uC870\uCE58 \uC644\uB8CC\uC77C"], ...COUNTS.map(([k, t2]) => [k + ".", t2])])
-    if (key.startsWith(p)) return `${labelOf(key.slice(p.length), rec)} ${t}`;
-  if (key === "base.date") return "\uC9C0\uB09C \uC9C0\uCE68 \uB0A0\uC9DC";
-  const m = /^(meter|base)\.(\d+)$/.exec(key);
+    if (key2.startsWith(p)) return `${labelOf(key2.slice(p.length), rec)} ${t}`;
+  if (key2 === "base.date") return "\uC9C0\uB09C \uC9C0\uCE68 \uB0A0\uC9DC";
+  const m = /^(meter|base)\.(\d+)$/.exec(key2);
   if (m) {
     const t = meterOf(rec), n = t && [...t.readings, ...peaksOf(rec, t)].find((x) => x.no === m[2]);
     return `\uACC4\uB7C9\uAE30 ${m[2]}\uBC88${n ? ` ${n.name}` : ""}${m[1] === "base" ? " \uC9C0\uB09C \uC9C0\uCE68" : ""}`;
   }
-  const b = /^b(\d+)\.(i|v)\.(\w+)$/.exec(key);
+  const b = /^b(\d+)\.(i|v)\.(\w+)$/.exec(key2);
   if (b) return `${rec.customer.banks[+b[1]]?.name ?? "\uBC45\uD06C"} ${b[2] === "i" ? "\uC804\uB958" : "\uC804\uC555"} ${phase(b[3])}`;
-  const l = /^b(\d+)\.leak(?:\.(\w+))?$/.exec(key);
+  const l = /^b(\d+)\.leak(?:\.(\w+))?$/.exec(key2);
   if (l) return `${rec.customer.banks[+l[1]]?.name ?? "\uBC45\uD06C"} \uB204\uC124\uC804\uB958${l[2] ? ` ${phase(l[2])}` : ""}`;
-  return key;
+  return key2;
 }
 
 // src/modules/monthly/rules.ts
@@ -233,8 +233,8 @@ function calc({ rec }) {
   for (const i of ITEMS) out[`cnt.${i.key}`] = countText(rec, i.key);
   return out;
 }
-var countText = (rec, key) => {
-  const v = (k) => (rec.data[`${k}.${key}`] ?? "").trim();
+var countText = (rec, key2) => {
+  const v = (k) => (rec.data[`${k}.${key2}`] ?? "").trim();
   return [v("qty") && `\uC218\uB7C9 ${v("qty")}`, v("add") && `\uC99D ${v("add")}`, v("del") && `\uAC10 ${v("del")}`].filter(Boolean).join(" \xB7 ") || "\uC218\uB7C9\xB7\uC99D\uAC10";
 };
 var count = (v) => {
@@ -266,7 +266,7 @@ function missing({ rec }) {
   } else need.push(...rec.data["maxkw"] ? [] : ["peak"], ...METERS.map((m) => `meter.${m}`));
   rec.customer.banks.forEach((_, b) => need.push(...PHASE_I.slice(0, 3).map((p) => `b${b}.i.${p}`), ...PHASE_V.slice(0, 3).map((p) => `b${b}.v.${p}`), ...oneLeak(rec, b) ? [] : PHASE_I.slice(0, 3).map((p) => `b${b}.leak.${p}`)));
   need.push("sign.witness", "sign.manager");
-  return need.filter((k) => !(rec.data[k] ?? "").trim()).map((key) => ({ key, label: labelOf(key, rec) }));
+  return need.filter((k) => !(rec.data[k] ?? "").trim()).map((key2) => ({ key: key2, label: labelOf(key2, rec) }));
 }
 var NUMERIC = (k) => k !== "base.date" && /^(pf|peak|maxkw|meter\.|base\.|b\d+\.)/.test(k) || ITEMS.some((i) => i.key === k && i.unit);
 function check(ctx) {
@@ -628,22 +628,22 @@ var SHOTS = [["real", "\uC2E4\uD654\uC0C1"], ["ir", "\uC5F4\uD654\uC0C1"]];
 var KINDS = ["\uBD84\uAE30", "\uBC18\uAE30", "\uC5F0\uCC28"];
 var partOf = (rec, n) => (rec.data[`r${n}.name`] ?? "").trim() || `${n}\uBC88\uC9F8 \uC904`;
 var NAMES = { inspector: "\uCE21\uC815\uC790", kind: "\uC810\uAC80\uC885\uBCC4", date: "\uCE21\uC815\uC77C", volt: "\uC0AC\uC6A9\uC804\uC555", div: "\uAD6C\uBD84", device: "\uCE21\uC815\uC7A5\uBE44", amp: "\uBD80\uD558\uC804\uB958", air: "\uC678\uAE30\uC628\uB3C4", emis: "\uBC29\uC0AC\uC728", opinion: "\uC885\uD569\uC758\uACAC", same: "\uC11C\uBA85 \uC0DD\uB7B5", "sign.measurer": "\uCE21\uC815\uC790 \uC11C\uBA85" };
-function labelOf2(key, rec) {
-  if (NAMES[key]) return NAMES[key];
-  const g2 = /^target\.(\d)$/.exec(key);
+function labelOf2(key2, rec) {
+  if (NAMES[key2]) return NAMES[key2];
+  const g2 = /^target\.(\d)$/.exec(key2);
   if (g2) return `\uCE21\uC815\uB300\uC0C1 ${g2[1]}`;
-  const s = /^(\w+)\.(\d)$/.exec(key), f = s && SHEET.find((x) => x[0] === s[1]);
+  const s = /^(\w+)\.(\d)$/.exec(key2), f = s && SHEET.find((x) => x[0] === s[1]);
   if (s && f) return `\uC0AC\uC9C4 ${s[2]} ${f[1]}`;
-  const r = /^r(\d+)\.(\w+)$/.exec(key);
+  const r = /^r(\d+)\.(\w+)$/.exec(key2);
   if (r && (r[2] === "range" || r[2] === "res")) return `${partOf(rec, +r[1])} ${r[2] === "range" ? "\uC628\uB3C4 \uBC94\uC704" : "\uC9C1\uC811 \uC801\uC740 \uD310\uC815"}`;
   if (r) return r[2] === "name" ? `${r[1]}\uBC88\uC9F8 \uC904 \uCE21\uC815\uBD80\uC704` : `${partOf(rec, +r[1])} ${POINTS.find((p2) => p2[0] === r[2])?.[1] ?? "\uCE21\uC815 \uC548 \uD568"}`;
-  const a = /^(note|fix|fixnote|fixdate)\.r(\d+)$/.exec(key);
+  const a = /^(note|fix|fixnote|fixdate)\.r(\d+)$/.exec(key2);
   if (a) return `${partOf(rec, +a[2])} ${{ note: "\uC774\uC0C1 \uB0B4\uC6A9", fix: "\uC870\uCE58 \uC644\uB8CC", fixnote: "\uC870\uCE58 \uB0B4\uC6A9", fixdate: "\uC870\uCE58 \uC644\uB8CC\uC77C" }[a[1]]}`;
-  const p = /^photo\.(\d)\.(real|ir)$/.exec(key);
+  const p = /^photo\.(\d)\.(real|ir)$/.exec(key2);
   if (p) return `\uC0AC\uC9C4 ${p[1]} ${SHOTS.find((s2) => s2[0] === p[2])[1]}`;
-  const q = /^(pname|pno)\.(\d)$/.exec(key);
+  const q = /^(pname|pno)\.(\d)$/.exec(key2);
   if (q) return `\uC0AC\uC9C4 ${q[2]} ${q[1] === "pname" ? "\uCE21\uC815\uBD80\uC704" : "\uC0AC\uC9C4\uBC88\uD638"}`;
-  return key;
+  return key2;
 }
 
 // src/modules/thermal/rules.ts
@@ -704,7 +704,7 @@ function missing2({ rec }) {
     if (p === 1 || keys.some((k) => has(rec, k))) need.push(...keys);
   }
   if (rec.data["same"] !== "1") need.push("sign.measurer");
-  return need.filter((k) => !has(rec, k)).map((key) => ({ key, label: labelOf2(key, rec) }));
+  return need.filter((k) => !has(rec, k)).map((key2) => ({ key: key2, label: labelOf2(key2, rec) }));
 }
 function check2({ rec }) {
   const out = [], d = rec.data;
@@ -734,9 +734,9 @@ function row(c, n) {
   <label>\uC870\uCE58 \uB0B4\uC6A9<input id="f-fixnote.r${n}" data-k="fixnote.r${n}" value="${v("fixnote")}" placeholder="\uC218\uB9AC\xB7\uC7AC\uCE21\uC815 \uACB0\uACFC"></label>
   <label>\uC870\uCE58 \uC644\uB8CC\uC77C<input type="date" id="f-fixdate.r${n}" data-k="fixdate.r${n}" value="${v("fixdate")}"></label></div></div>`;
 }
-var shot = (c, key, t) => {
-  const id = c.rec.data[key];
-  return `<div class="shot" id="f-${key}"><div class="sh"><b>${t}</b><button type="button" class="line" data-nophoto="${key}" ${id ? "" : "hidden"}>\uBE7C\uAE30</button></div><img alt="${t} \uC0AC\uC9C4" data-img="${key}" hidden><input type="file" accept="image/*" data-photo="${key}" aria-label="${t} \uC0AC\uC9C4 \uACE0\uB974\uAE30"></div>`;
+var shot = (c, key2, t) => {
+  const id = c.rec.data[key2];
+  return `<div class="shot" id="f-${key2}"><div class="sh"><b>${t}</b><button type="button" class="line" data-nophoto="${key2}" ${id ? "" : "hidden"}>\uBE7C\uAE30</button></div><img alt="${t} \uC0AC\uC9C4" data-img="${key2}" hidden><input type="file" accept="image/*" data-photo="${key2}" aria-label="${t} \uC0AC\uC9C4 \uACE0\uB974\uAE30"></div>`;
 };
 function view2(c) {
   const { rec } = c, d = rec.data;
@@ -876,19 +876,19 @@ var IEEE = [
 var nameOf = (rec, n) => (rec.data[`q${n}.name`] ?? "").trim() || `${n}\uBC88\uC9F8 \uC904`;
 var NAMES2 = { inspector: "\uCE21\uC815\uC790", kind: "\uC810\uAC80\uC885\uBCC4", date: "\uCE21\uC815\uC77C", opinion: "\uC885\uD569\uC758\uACAC", same: "\uC11C\uBA85 \uC0DD\uB7B5", "sign.measurer": "\uCE21\uC815\uC790 \uC11C\uBA85", "re.date": "\uC7AC\uCE21\uC815 \uC608\uC815\uC77C", "re.result": "\uC7AC\uCE21\uC815 \uACB0\uACFC" };
 var CELLS = { name: "\uBA85\uCE6D", kva: "\uC124\uBE44\uC6A9\uB7C9", kw: "\uCD5C\uB300\uC804\uB825", pf: "\uC5ED\uB960", unb: "\uAE30\uAE30\uAC00 \uB0B8 \uBD88\uD3C9\uD615\uB960", res: "\uB2F9\uC2DC \uACB0\uACFC", itdd: "\uACE0\uC870\uD30C ITDD", isc: "Isc/IL \uAD6C\uAC04" };
-function labelOf3(key, rec) {
-  if (NAMES2[key]) return NAMES2[key];
-  const m = /^q(\d)\.(\w+?)(\d?)$/.exec(key);
-  if (!m) return key;
+function labelOf3(key2, rec) {
+  if (NAMES2[key2]) return NAMES2[key2];
+  const m = /^q(\d)\.(\w+?)(\d?)$/.exec(key2);
+  if (!m) return key2;
   const at = m[2] === "name" ? `${m[1]}\uBC88\uC9F8 \uC904` : nameOf(rec, +m[1]), i = +m[3] - 1;
   if (CELLS[m[2]]) return `${at} ${CELLS[m[2]]}`;
   const t = { v: "\uC804\uC555", i: "\uC804\uB958", vt: "\uC804\uC555 \uACE0\uC870\uD30C", it: "\uC804\uB958 \uACE0\uC870\uD30C" }[m[2]];
-  return t && i >= 0 ? `${at} ${t} ${(m[2].startsWith("v") ? V_NAMES : I_NAMES)[i]}` : key;
+  return t && i >= 0 ? `${at} ${t} ${(m[2].startsWith("v") ? V_NAMES : I_NAMES)[i]}` : key2;
 }
 
 // src/modules/quality/rules.ts
 var get = (rec, n, k) => rec.data[`q${n}.${k}`];
-var filled = (rec, key) => !!(rec.data[key] ?? "").trim();
+var filled = (rec, key2) => !!(rec.data[key2] ?? "").trim();
 var MEASURED = ["kw", "pf", "unb", "res", "itdd", ...P3.flatMap((i) => [`v${i}`, `i${i}`, `vt${i}`, `it${i}`])];
 var active2 = (rec, n) => MEASURED.some((k) => filled(rec, `q${n}.${k}`));
 function unb(rec, n) {
@@ -925,15 +925,15 @@ function missing3({ rec }) {
   for (const n of rows.length ? rows : [1]) need.push(...["name", "kva", "kw", "pf", ...P3.map((i) => `v${i}`), ...num(get(rec, n, "unb")) === null ? P3.map((i) => `i${i}`) : []].map((k) => `q${n}.${k}`));
   if (rows.some((n) => judge(rec, n).some((x) => x.level === "\uC7AC\uCE21\uC815" && !x.why)) && !filled(rec, "re.result")) need.push("re.date");
   if (rec.data["same"] !== "1") need.push("sign.measurer");
-  return need.filter((k) => !filled(rec, k)).map((key) => ({ key, label: labelOf3(key, rec) }));
+  return need.filter((k) => !filled(rec, k)).map((key2) => ({ key: key2, label: labelOf3(key2, rec) }));
 }
 function check3({ rec }) {
   const out = [], d = rec.data;
   for (const n of ROWS2.filter((x) => active2(rec, x))) {
     const name2 = nameOf(rec, n), pf = num(get(rec, n, "pf")), own = num(get(rec, n, "unb")), made = unbalance(P3.map((p) => num(get(rec, n, `i${p}`)))), kw = num(get(rec, n, "kw"));
     for (const k of ["kva", "kw", "pf", "unb", "itdd", ...P3.flatMap((i) => [`v${i}`, `i${i}`, `vt${i}`, `it${i}`])]) {
-      const key = `q${n}.${k}`, v = num(d[key]);
-      if (filled(rec, key) && (v === null || v < 0)) out.push({ level: "warn", key, text: `${labelOf3(key, rec)} "${d[key]}": \uC4F8 \uC218 \uC788\uB294 \uC22B\uC790\uAC00 \uC544\uB2C8\uC5B4\uC11C \uD310\uC815\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.` });
+      const key2 = `q${n}.${k}`, v = num(d[key2]);
+      if (filled(rec, key2) && (v === null || v < 0)) out.push({ level: "warn", key: key2, text: `${labelOf3(key2, rec)} "${d[key2]}": \uC4F8 \uC218 \uC788\uB294 \uC22B\uC790\uAC00 \uC544\uB2C8\uC5B4\uC11C \uD310\uC815\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.` });
     }
     if (pf !== null && pf > 0 && pf <= 1) out.push({ level: "bad", key: `q${n}.pf`, text: `${name2} \uC5ED\uB960 ${d[`q${n}.pf`]}: \uD37C\uC13C\uD2B8\uB85C \uC801\uC2B5\uB2C8\uB2E4. 0.95\uB77C\uBA74 95\uC785\uB2C8\uB2E4.` });
     if (pf !== null && pf > 100) out.push({ level: "bad", key: `q${n}.pf`, text: `${name2} \uC5ED\uB960\uC740 0~100 % \uC0AC\uC774\uC5EC\uC57C \uD569\uB2C8\uB2E4.` });
@@ -952,7 +952,7 @@ function check3({ rec }) {
 }
 
 // src/modules/quality/view.ts
-var pick = (c, key, label, none, list) => `<label class="fld"><span>${label}</span><i><select id="f-${key}" data-k="${key}"><option value="">${none}</option>${list.map((x) => `<option value="${esc(x)}" ${c.rec.data[key] === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></i></label>`;
+var pick = (c, key2, label, none, list) => `<label class="fld"><span>${label}</span><i><select id="f-${key2}" data-k="${key2}"><option value="">${none}</option>${list.map((x) => `<option value="${esc(x)}" ${c.rec.data[key2] === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></i></label>`;
 function row2(c, n) {
   const f = (k, t, u = "", mode = "text") => field(c, `q${n}.${k}`, t, u, mode), open = n === 1 || active2(c.rec, n) || !!c.rec.data[`q${n}.name`];
   return `<section><details class="qrow" ${open ? "open" : ""}><summary><h2>\uCE21\uC815 ${n}${n > 1 ? " <small>\uBC45\uD06C\uAC00 \uB354 \uC788\uC744 \uB54C</small>" : ""}</h2></summary>
@@ -1272,25 +1272,26 @@ function dashboard(list, picked, c, recs) {
 }
 
 // src/version.ts
-var VERSION = "0.10.0";
-var BUILD = 14;
+var VERSION = "0.11.0";
+var BUILD = 15;
 var RELEASED = "2026-12-30";
 var CHANGES = [
-  "\uC6F9\uC571\uC758 \uAE30\uB85D\uC744 \uB0B4 \uAD6C\uAE00 \uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC800\uC7A5\uD558\uACE0 \uB2E4\uB978 \uAE30\uAE30\uC640 \uB9DE\uCD9C \uC218 \uC788\uC2B5\uB2C8\uB2E4",
-  "\uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC5F0\uACB0\uD558\uBA74 \uB9E4\uB2EC \uD55C \uBC88 \uC804\uCCB4\uB97C \uC790\uB3D9\uC73C\uB85C \uBC31\uC5C5\uD569\uB2C8\uB2E4",
-  "\uD655\uC815\uD55C \uC810\uAC80 \uAE30\uB85D\uC744 PDF\uB85C \uBA54\uC77C\uC5D0 \uBCF4\uB0BC \uC218 \uC788\uC2B5\uB2C8\uB2E4"
+  "\uBC31\uC5C5 \uD30C\uC77C\uC5D0 \uBE44\uBC00\uBC88\uD638\uB97C \uAC78 \uC218 \uC788\uC2B5\uB2C8\uB2E4",
+  "\uB2E4\uB978 \uAD6C\uAE00 \uACC4\uC815\uC73C\uB85C \uBC14\uAFB8\uBA74 \uAE30\uB85D\uC744 \uC62C\uB9AC\uAE30 \uC804\uC5D0 \uBA3C\uC800 \uBB3C\uC5B4\uBD05\uB2C8\uB2E4",
+  "\uC6F9\uC571\uC5D0\uC11C \uC774 \uAE30\uAE30\uC758 \uAE30\uB85D\uC744 \uBAA8\uB450 \uC9C0\uC6B8 \uC218 \uC788\uC2B5\uB2C8\uB2E4",
+  "\uC6F9\uC571\uC758 \uAE30\uB85D\uC744 \uB0B4 \uAD6C\uAE00 \uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC800\uC7A5\uD558\uACE0 \uB2E4\uB978 \uAE30\uAE30\uC640 \uB9DE\uCD9C \uC218 \uC788\uC2B5\uB2C8\uB2E4"
 ];
 
 // src/core/history.ts
 function diff(before, after, label) {
   const keys = /* @__PURE__ */ new Set([...Object.keys(before), ...Object.keys(after)]);
   const out = [];
-  for (const key of keys) {
-    const from = before[key] ?? "", to = after[key] ?? "";
+  for (const key2 of keys) {
+    const from = before[key2] ?? "", to = after[key2] ?? "";
     if (from === to) continue;
-    const sign = key.startsWith("sign."), done2 = /^(fix\.|same$|r\d+\.skip$)/.test(key), photo = key.startsWith("photo.");
-    const page = /^photo\.scan\.(\d+)$/.exec(key);
-    out.push({ key, label: page ? `\uC6D0\uBCF8 \uC0AC\uC9C4 ${page[1]}` : label(key), from: sign ? from ? "\uC11C\uBA85 \uC788\uC74C" : "" : photo ? from ? "\uC0AC\uC9C4 \uC788\uC74C" : "" : done2 ? from ? "\uC608" : "\uC544\uB2C8\uC624" : from, to: sign ? to ? "\uC0C8 \uC11C\uBA85" : "" : photo ? to ? "\uC0C8 \uC0AC\uC9C4" : "" : done2 ? to ? "\uC608" : "\uC544\uB2C8\uC624" : to });
+    const sign = key2.startsWith("sign."), done2 = /^(fix\.|same$|r\d+\.skip$)/.test(key2), photo = key2.startsWith("photo.");
+    const page = /^photo\.scan\.(\d+)$/.exec(key2);
+    out.push({ key: key2, label: page ? `\uC6D0\uBCF8 \uC0AC\uC9C4 ${page[1]}` : label(key2), from: sign ? from ? "\uC11C\uBA85 \uC788\uC74C" : "" : photo ? from ? "\uC0AC\uC9C4 \uC788\uC74C" : "" : done2 ? from ? "\uC608" : "\uC544\uB2C8\uC624" : from, to: sign ? to ? "\uC0C8 \uC11C\uBA85" : "" : photo ? to ? "\uC0C8 \uC0AC\uC9C4" : "" : done2 ? to ? "\uC608" : "\uC544\uB2C8\uC624" : to });
   }
   return out;
 }
@@ -1348,12 +1349,16 @@ var done = (t) => new Promise((ok, no) => {
 var IdbStore = class _IdbStore {
   constructor(db) {
     this.db = db;
-    this.tabs?.addEventListener("message", (e) => void this.tell(e.data));
+    this.tabs?.addEventListener("message", (e) => {
+      if (e.data === "wipe") this.onWipe?.();
+      else void this.tell(e.data);
+    });
     db.onversionchange = () => db.close();
   }
   db;
   kind = "device";
   onPut;
+  onWipe;
   subs = [];
   tabs = typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel("esi");
   /** 이미 이 저장소를 쓴 기기에서 열지 못하면, 빈 목록을 보여 주지 않고 오류로 알린다. */
@@ -1411,6 +1416,12 @@ var IdbStore = class _IdbStore {
   }
   async get(t, id) {
     return await ask(this.db.transaction(t).objectStore(t).get(id)) ?? null;
+  }
+  async wipe() {
+    const tx = this.db.transaction(TABLES, "readwrite", { durability: "strict" }), end = done(tx);
+    for (const t of TABLES) tx.objectStore(t).clear();
+    await end;
+    this.tabs?.postMessage("wipe");
   }
   async put(t, row4, quiet = false) {
     const tx = this.db.transaction(t, "readwrite", { durability: "strict" }), end = done(tx);
@@ -1540,6 +1551,54 @@ function merge(mine, theirs) {
       return x ? `${x.customer.name} ${x.date}` : id;
     })
   };
+}
+
+// src/core/lock.ts
+var KIND2 = "esi-locked";
+var ROUNDS = 6e5;
+var MIN_PASSWORD = 8;
+var enc = (b) => {
+  let s = "";
+  for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768));
+  return btoa(s);
+};
+var dec = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+async function key(password, salt, rounds) {
+  const raw = await crypto.subtle.importKey("raw", new TextEncoder().encode(password.normalize("NFC")), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt, iterations: rounds }, raw, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+async function lock(text, password) {
+  if (password.length < MIN_PASSWORD) throw new Error(`\uBE44\uBC00\uBC88\uD638\uB294 ${MIN_PASSWORD}\uC790 \uC774\uC0C1\uC774\uC5B4\uC57C \uD569\uB2C8\uB2E4.`);
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await key(password, salt, ROUNDS), new TextEncoder().encode(text)));
+  return JSON.stringify({ kind: KIND2, version: 1, rounds: ROUNDS, salt: enc(salt), iv: enc(iv), data: enc(data) });
+}
+function isLocked(text) {
+  try {
+    return JSON.parse(text)?.kind === KIND2;
+  } catch {
+    return false;
+  }
+}
+async function unlock(text, password) {
+  const broken = new Error("\uC7A0\uAE34 \uBC31\uC5C5 \uD30C\uC77C\uC774 \uC190\uC0C1\uB418\uC5C8\uC2B5\uB2C8\uB2E4.");
+  let salt, iv, data, j;
+  try {
+    j = JSON.parse(text);
+    salt = dec(j.salt);
+    iv = dec(j.iv);
+    data = dec(j.data);
+  } catch {
+    throw broken;
+  }
+  if (j.kind !== KIND2) throw broken;
+  if (j.version !== 1) throw new Error("\uC0C8 \uBC84\uC804 \uC571\uC73C\uB85C \uB9CC\uB4E0 \uBC31\uC5C5\uC785\uB2C8\uB2E4. \uC571\uC744 \uC0C8 \uBC84\uC804\uC73C\uB85C \uBC14\uAFD4 \uC8FC\uC138\uC694.");
+  if (!Number.isInteger(j.rounds) || j.rounds < 1e5 || j.rounds > 5e6 || iv.length !== 12 || salt.length < 16) throw broken;
+  try {
+    return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv }, await key(password, salt, j.rounds), data));
+  } catch {
+    throw new Error("\uBE44\uBC00\uBC88\uD638\uAC00 \uB9DE\uC9C0 \uC54A\uAC70\uB098 \uD30C\uC77C\uC774 \uC190\uC0C1\uB418\uC5C8\uC2B5\uB2C8\uB2E4.");
+  }
 }
 
 // src/core/drive.ts
@@ -1825,10 +1884,10 @@ async function svgToPdf(svg) {
   g2.drawImage(img, 0, 0, W3, H2);
   const bin = atob(c.toDataURL("image/jpeg", 0.92).split(",")[1]);
   const jpg = Uint8Array.from(bin, (x2) => x2.charCodeAt(0));
-  const enc = new TextEncoder(), parts = [], off2 = [];
+  const enc2 = new TextEncoder(), parts = [], off2 = [];
   let len = 0;
   const add = (x2) => {
-    const b = typeof x2 === "string" ? enc.encode(x2) : x2;
+    const b = typeof x2 === "string" ? enc2.encode(x2) : x2;
     parts.push(b);
     len += b.length;
   };
@@ -1994,11 +2053,11 @@ async function loadPhotos(rec) {
 }
 function showPhotos() {
   main.querySelectorAll("img[data-img]").forEach((i) => {
-    const key = i.dataset["img"], id = edit?.rec.data[key], src = id && photos.get(id);
+    const key2 = i.dataset["img"], id = edit?.rec.data[key2], src = id && photos.get(id);
     i.hidden = !src;
     if (src) i.src = src;
     else i.removeAttribute("src");
-    const off2 = main.querySelector(`[data-nophoto="${key}"]`);
+    const off2 = main.querySelector(`[data-nophoto="${key2}"]`);
     if (off2) off2.hidden = !id;
   });
 }
@@ -2018,6 +2077,7 @@ var waiting = false;
 var again = false;
 var driveNote = "";
 var soon = 0;
+var other = "";
 var drive = new Drive(token, forget);
 var linked = () => local.get("esi.drive.who");
 var driveState = () => {
@@ -2032,20 +2092,30 @@ function driveHtml(full = false) {
   void ready().catch(() => {
   });
   const who = linked(), on = who && token(), at = local.get("esi.drive.at");
+  if (other) return `<section class="drive"><h2>\uB2E4\uB978 \uAD6C\uAE00 \uACC4\uC815\uC785\uB2C8\uB2E4</h2><p>\uC774 \uAE30\uAE30\uC758 \uAE30\uB85D\uC740 <b>${esc(local.get("esi.drive.last"))}</b> \uACC4\uC815\uACFC \uB9DE\uCD94\uB358 \uAC83\uC785\uB2C8\uB2E4. \uACC4\uC18D\uD558\uBA74 \uC218\uC6A9\uAC00 ${customers.length}\uACF3\uACFC \uC810\uAC80 \uAE30\uB85D ${inspections.length}\uAC74\uC774 <b>${esc(other)}</b> \uB4DC\uB77C\uC774\uBE0C\uC5D0 \uBAA8\uB450 \uC62C\uB77C\uAC11\uB2C8\uB2E4.</p><p class="hint">\uC62C\uB9AC\uC9C0 \uC54A\uC73C\uB824\uBA74 \uCDE8\uC18C\uD558\uACE0, \uBAA8\uB4C8 \uD654\uBA74\uC758 "\uC774 \uAE30\uAE30\uC758 \uAE30\uB85D \uC9C0\uC6B0\uAE30"\uB97C \uBA3C\uC800 \uD558\uC138\uC694.</p><div class="acts"><button type="button" class="btn line" data-drive="no">\uCDE8\uC18C</button><button type="button" class="btn" data-drive="yes">\uC774 \uACC4\uC815\uC5D0 \uC62C\uB9AC\uAE30</button></div></section>`;
   if (!full) return on && !driveNote ? "" : `<section class="drive"><p>${driveNote ? esc(driveNote) : who ? "\uB4DC\uB77C\uC774\uBE0C \uB85C\uADF8\uC778\uC774 \uD480\uB838\uC2B5\uB2C8\uB2E4. \uAE30\uB85D\uC740 \uC774 \uAE30\uAE30\uC5D0 \uC800\uC7A5\uB418\uACE0 \uC788\uACE0, \uB2E4\uC2DC \uB85C\uADF8\uC778\uD558\uBA74 \uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC62C\uB77C\uAC11\uB2C8\uB2E4." : "\uAD6C\uAE00 \uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC5F0\uACB0\uD558\uBA74 \uAE30\uB85D\uC774 \uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC800\uC7A5\uB418\uACE0, \uB2E4\uB978 \uAE30\uAE30\uC5D0\uC11C\uB3C4 \uC774\uC5B4\uC11C \uBCFC \uC218 \uC788\uC2B5\uB2C8\uB2E4."}</p><button type="button" class="btn" data-drive="go">${on ? "\uB2E4\uC2DC \uB9DE\uCD94\uAE30" : who ? "\uB4DC\uB77C\uC774\uBE0C \uB85C\uADF8\uC778" : "\uAD6C\uAE00 \uB4DC\uB77C\uC774\uBE0C \uC5F0\uACB0"}</button></section>`;
   return `<section class="drive"><h2>\uAD6C\uAE00 \uB4DC\uB77C\uC774\uBE0C</h2><p>${who ? `${esc(who)} \uB4DC\uB77C\uC774\uBE0C\uC758 "\uC804\uAE30\uC810\uAC80" \uD3F4\uB354\uC5D0 \uC800\uC7A5\uD569\uB2C8\uB2E4.` : '\uC5F0\uACB0\uD558\uBA74 \uC774 \uAE30\uAE30\uC758 \uAE30\uB85D\uC774 \uB0B4 \uB4DC\uB77C\uC774\uBE0C\uC758 "\uC804\uAE30\uC810\uAC80" \uD3F4\uB354\uC5D0 \uC800\uC7A5\uB429\uB2C8\uB2E4. \uAC19\uC740 \uAD6C\uAE00 \uACC4\uC815\uC73C\uB85C \uC5F0\uACB0\uD55C \uAE30\uAE30\uB07C\uB9AC \uAE30\uB85D\uC774 \uB9DE\uCDB0\uC9D1\uB2C8\uB2E4.'}</p>${driveNote ? `<p class="find warn">${esc(driveNote)}</p>` : ""}
   <p class="hint">\uC0C1\uD638, \uC11C\uBA85, \uC0AC\uC9C4\uB3C4 \uD568\uAED8 \uC62C\uB77C\uAC11\uB2C8\uB2E4. \uC774 \uC571\uC740 \uC790\uAE30\uAC00 \uB9CC\uB4E0 \uD30C\uC77C\uB9CC \uBCFC \uC218 \uC788\uC2B5\uB2C8\uB2E4.${at ? `<br>\uB9C8\uC9C0\uB9C9\uC73C\uB85C \uB9DE\uCD98 \uB54C: ${esc(new Date(at).toLocaleString("ko-KR"))}` : ""}${who ? `<br>\uC6D4 \uBC31\uC5C5: ${esc(local.get("esi.drive.month") ?? "\uC544\uC9C1 \uC5C6\uC74C")} (\uB9E4\uB2EC \uD55C \uBC88 \uC790\uB3D9)` : ""}</p>
   <div class="acts"><button type="button" class="btn" data-drive="go">${on ? "\uC9C0\uAE08 \uB9DE\uCD94\uAE30" : who ? "\uB4DC\uB77C\uC774\uBE0C \uB85C\uADF8\uC778" : "\uAD6C\uAE00 \uB4DC\uB77C\uC774\uBE0C \uC5F0\uACB0"}</button>${who ? '<button type="button" class="btn line" data-drive="off">\uC5F0\uACB0 \uB04A\uAE30</button>' : ""}</div></section>`;
 }
-async function driveGo() {
+async function driveGo(sure = false) {
   try {
-    if (!token()) await login(linked());
+    if (!token()) await login(linked() ?? (other || null));
     const me = await drive.who(), was = linked();
     if (was && was !== me) {
       forget();
       throw new Error(`\uC9C0\uB09C\uBC88 \uACC4\uC815(${was})\uACFC \uB2E4\uB978 \uACC4\uC815\uC785\uB2C8\uB2E4. \uACC4\uC815\uC744 \uBC14\uAFB8\uB824\uBA74 \uBA3C\uC800 \uC5F0\uACB0\uC744 \uB04A\uC5B4 \uC8FC\uC138\uC694`);
     }
+    const last2 = local.get("esi.drive.last");
+    if (!was && last2 && last2 !== me && (customers.length || inspections.length || staff.length) && !(sure && me === other)) {
+      other = me;
+      driveState();
+      render();
+      return;
+    }
+    other = "";
     local.set("esi.drive.who", me);
+    local.set("esi.drive.last", me);
     driveNote = "";
   } catch (e) {
     say(e.message, true);
@@ -2055,6 +2125,14 @@ async function driveGo() {
   }
   await driveSync(true);
 }
+function driveOff() {
+  forget();
+  drive.reset();
+  other = "";
+  for (const k of ["who", "at", "base", "month"]) local.set("esi.drive." + k, null);
+  driveNote = "";
+}
+var typing = () => [...main.querySelectorAll("[data-hold]")].some((x) => x.value || x === document.activeElement);
 function driveSoon(ms = 4e3) {
   if (!onDrive() || !linked() || !token()) return;
   waiting = true;
@@ -2113,7 +2191,7 @@ async function driveSync(loud = false) {
   }
   syncing = false;
   driveState();
-  if (!["rec", "mail"].includes(route()[0]) && !editingCustomer && !editingStaff && document.activeElement?.id !== "q") render();
+  if (!["rec", "mail"].includes(route()[0]) && !editingCustomer && !editingStaff && document.activeElement?.id !== "q" && !typing()) render();
   if (again) {
     again = false;
     driveSoon(8e3);
@@ -2343,7 +2421,7 @@ function weightHtml() {
 }
 function customersView() {
   const e = editingCustomer;
-  const f = (k, t, dec = false) => `<label class="fld"><span>${t}</span><i><input id="c-${k}" data-c="${k}" ${dec ? 'inputmode="decimal"' : ""} value="${esc(e[k])}"></i></label>`;
+  const f = (k, t, dec2 = false) => `<label class="fld"><span>${t}</span><i><input id="c-${k}" data-c="${k}" ${dec2 ? 'inputmode="decimal"' : ""} value="${esc(e[k])}"></i></label>`;
   return `<header class="hero small"><h1>\uC218\uC6A9\uAC00</h1><p>\uC6A9\uB7C9\uACFC \uBC30\uC728\uC740 \uC810\uAC80 \uB54C \uC790\uB3D9\uC73C\uB85C \uCC44\uC6CC\uC9D1\uB2C8\uB2E4.</p></header>
   ${e ? `<form id="cust" class="cust" novalidate><section><h2>${customers.some((c) => c.id === e.id) ? "\uC218\uC6A9\uAC00 \uC218\uC815" : "\uC0C8 \uC218\uC6A9\uAC00"}</h2><div class="grid">${f("name", "\uC0C1\uD638")}${f("no", "\uC218\uC6A9\uAC00\uBC88\uD638")}${f("volt", "\uC218\uC804\uC804\uC555 (V)", true)}${f("kw", "\uC218\uC804\uC6A9\uB7C9 (kW)", true)}${f("genVolt", "\uBC1C\uC804\uC804\uC555 (V)", true)}${f("genKw", "\uBC1C\uC804\uC6A9\uB7C9 (kW)", true)}${f("solarKw", "\uD0DC\uC591\uAD11 (kW)", true)}${f("mult", "\uACC4\uB7C9\uAE30 \uBC30\uC728", true)}
   <label class="fld"><span>\uACC4\uB7C9\uAE30 \uC885\uB958 (\uD55C\uC804 \uACE0\uC555\uC6A9)</span><i><select id="c-meter" data-c="meter"><option value="">\uBAA8\uB984\xB7\uADF8 \uBC16 (\uBC88\uD638\uB9CC \uAE30\uB85D)</option>${METER_TYPES.map((m) => `<option value="${esc(m.id)}" ${e.meter === m.id ? "selected" : ""}>${esc(m.id === m.use || m.id.includes(m.use) ? m.id : `${m.id} \xB7 ${m.use}`)}</option>`).join("")}</select></i></label>
@@ -2365,7 +2443,7 @@ function whereHtml() {
   if (store.kind === "cloud") return "";
   const app = !!native(), n = inspections.length;
   return `<section id="where"><h2>\uC790\uB8CC\uAC00 \uC800\uC7A5\uB418\uB294 \uACF3</h2><dl class="where">
-  <dt>\uC810\uAC80 \uAE30\uB85D, \uC0AC\uC9C4, \uC11C\uBA85, \uC218\uC6A9\uAC00\uC640 \uB2F4\uB2F9\uC790 \uC774\uBA54\uC77C</dt><dd>${app ? "\uC774 \uD734\uB300\uD3F0\uC758 \uC571 \uC804\uC6A9 \uC800\uC7A5 \uACF5\uAC04" : onDrive() && linked() ? "\uC774 \uAE30\uAE30\uC758 \uBE0C\uB77C\uC6B0\uC800\uC640 \uB0B4 \uAD6C\uAE00 \uB4DC\uB77C\uC774\uBE0C" : "\uC9C0\uAE08 \uC4F0\uB294 \uC774 \uAE30\uAE30\uC758 \uBE0C\uB77C\uC6B0\uC800 \uC548. \uC778\uD130\uB137 \uC11C\uBC84\uB85C \uBCF4\uB0B4\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."}</dd>
+  <dt>\uC810\uAC80 \uAE30\uB85D, \uC0AC\uC9C4, \uC11C\uBA85, \uC218\uC6A9\uAC00\uC640 \uB2F4\uB2F9\uC790 \uC774\uBA54\uC77C</dt><dd>${app ? "\uC774 \uD734\uB300\uD3F0\uC758 \uC571 \uC804\uC6A9 \uC800\uC7A5 \uACF5\uAC04. \uD734\uB300\uD3F0\uC758 \uAD6C\uAE00 \uBC31\uC5C5\uC744 \uCF1C \uB450\uC5C8\uB2E4\uBA74 \uADF8 \uBC31\uC5C5\uC5D0\uB3C4 \uB4E4\uC5B4\uAC08 \uC218 \uC788\uC2B5\uB2C8\uB2E4" : onDrive() && linked() ? "\uC774 \uAE30\uAE30\uC758 \uBE0C\uB77C\uC6B0\uC800\uC640 \uB0B4 \uAD6C\uAE00 \uB4DC\uB77C\uC774\uBE0C" : "\uC9C0\uAE08 \uC4F0\uB294 \uC774 \uAE30\uAE30\uC758 \uBE0C\uB77C\uC6B0\uC800 \uC548. \uC778\uD130\uB137 \uC11C\uBC84\uB85C \uBCF4\uB0B4\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."}</dd>
   <dt>PDF\uC640 \uBC31\uC5C5 \uD30C\uC77C</dt><dd>${app ? "\uACF5\uC720 \uCC3D\uC5D0\uC11C \uACE0\uB978 \uACF3(\uB0B4 \uD30C\uC77C, \uCE74\uCE74\uC624\uD1A1, \uB4DC\uB77C\uC774\uBE0C \uB4F1)" : "\uD734\uB300\uD3F0\uC740 \uACF5\uC720 \uCC3D\uC5D0\uC11C \uACE0\uB978 \uACF3(\uB0B4 \uD30C\uC77C, \uCE74\uCE74\uC624\uD1A1, \uB4DC\uB77C\uC774\uBE0C \uB4F1), \uCEF4\uD4E8\uD130\uB294 \uB2E4\uC6B4\uB85C\uB4DC \uD3F4\uB354"}</dd>
   <dt>\uC9C0\uAE08 \uC800\uC7A5\uB41C \uC591</dt><dd>\uC218\uC6A9\uAC00 ${customers.length}\uACF3, \uC810\uAC80 \uAE30\uB85D ${n}\uAC74<span id="used"></span></dd></dl>
   <p class="hint">${app ? "\uC571\uC744 \uC9C0\uC6B0\uBA74 \uAE30\uB85D\uB3C4 \uD568\uAED8 \uC9C0\uC6CC\uC9D1\uB2C8\uB2E4." : onDrive() && linked() ? "\uAC19\uC740 \uAD6C\uAE00 \uACC4\uC815\uC73C\uB85C \uC5F0\uACB0\uD55C \uAE30\uAE30\uB07C\uB9AC \uAE30\uB85D\uC774 \uB9DE\uCDB0\uC9D1\uB2C8\uB2E4. \uB85C\uADF8\uC778\uC774 \uD480\uB9B0 \uB3D9\uC548 \uC801\uC740 \uAE30\uB85D\uC740 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC788\uB2E4\uAC00, \uB2E4\uC2DC \uB85C\uADF8\uC778\uD558\uBA74 \uC62C\uB77C\uAC11\uB2C8\uB2E4." : "\uAE30\uAE30\uC640 \uBE0C\uB77C\uC6B0\uC800\uB9C8\uB2E4 \uB530\uB85C \uC800\uC7A5\uB429\uB2C8\uB2E4. \uD06C\uB86C\uC5D0\uC11C \uC801\uC740 \uAE30\uB85D\uC740 \uB2E4\uB978 \uBE0C\uB77C\uC6B0\uC800\uB098 \uB2E4\uB978 \uD734\uB300\uD3F0\uC5D0\uC11C \uBCF4\uC774\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uBE0C\uB77C\uC6B0\uC800\uC758 \uC0AC\uC774\uD2B8 \uC790\uB8CC\uB97C \uC9C0\uC6B0\uAC70\uB098 \uC544\uC774\uD3F0\uC5D0\uC11C \uD648 \uD654\uBA74\uC758 \uC571\uC744 \uC9C0\uC6B0\uBA74 \uAE30\uB85D\uB3C4 \uC9C0\uC6CC\uC9D1\uB2C8\uB2E4."}</p></section>`;
@@ -2375,9 +2453,15 @@ async function showUsed() {
   const [e, kept] = await Promise.all([navigator.storage.estimate(), navigator.storage.persisted?.() ?? false]), mb = (e.usage ?? 0) / 1e6, el = $("#used");
   if (el) el.textContent = ` (\uC774 \uC8FC\uC18C\uC758 \uC571\uB4E4\uC774 \uC4F0\uB294 \uACF5\uAC04 \uC57D ${mb < 0.1 ? "0.1" : fmt(mb, 1)} MB). ${kept ? "\uBE0C\uB77C\uC6B0\uC800\uAC00 \uC2A4\uC2A4\uB85C \uC9C0\uC6B0\uC9C0 \uC54A\uB3C4\uB85D \uBCF4\uD638\uB428" : "\uD648 \uD654\uBA74\uC5D0 \uC124\uCE58\uD558\uBA74 \uB354 \uC548\uC804\uD558\uAC8C \uBCF4\uAD00\uB429\uB2C8\uB2E4"}`;
 }
+function wipeHtml() {
+  if (!store.wipe || !(customers.length || inspections.length || staff.length)) return "";
+  const safe = linked() && token() && !waiting && !driveNote;
+  return `<section><h2>\uC774 \uAE30\uAE30\uC758 \uAE30\uB85D \uC9C0\uC6B0\uAE30</h2><p>\uC5EC\uB7EC \uC0AC\uB78C\uC774 \uC4F0\uB294 \uAE30\uAE30\uC774\uAC70\uB098, \uAE30\uAE30\uB97C \uB118\uACA8\uC8FC\uAC70\uB098, \uB2E4\uB978 \uAD6C\uAE00 \uACC4\uC815\uC73C\uB85C \uBC14\uAFC0 \uB54C \uC501\uB2C8\uB2E4. \uC774 \uBE0C\uB77C\uC6B0\uC800\uC5D0 \uC788\uB294 \uC218\uC6A9\uAC00 ${customers.length}\uACF3, \uC810\uAC80 \uAE30\uB85D ${inspections.length}\uAC74\uACFC \uC0AC\uC9C4, \uC791\uC131 \uC911\uC778 \uB0B4\uC6A9\uC744 \uBAA8\uB450 \uC9C0\uC6C1\uB2C8\uB2E4.</p><p class="find warn">\uB418\uB3CC\uB9B4 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. ${safe ? "\uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC62C\uB77C\uAC04 \uAE30\uB85D\uC740 \uADF8\uB300\uB85C \uC788\uACE0, \uB2E4\uC2DC \uC5F0\uACB0\uD558\uBA74 \uBC1B\uC544 \uC635\uB2C8\uB2E4." : linked() ? "\uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC544\uC9C1 \uC62C\uB77C\uAC00\uC9C0 \uC54A\uC740 \uAE30\uB85D\uC774 \uC788\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uBA3C\uC800 \uB4DC\uB77C\uC774\uBE0C\uC5D0 \uB85C\uADF8\uC778\uD574 \uB9DE\uCD94\uC138\uC694." : "\uB4DC\uB77C\uC774\uBE0C\uB098 \uBC31\uC5C5 \uD30C\uC77C\uC5D0 \uC5C6\uB294 \uAE30\uB85D\uC740 \uC601\uC601 \uC0AC\uB77C\uC9D1\uB2C8\uB2E4. \uBA3C\uC800 \uBC31\uC5C5 \uD30C\uC77C\uC744 \uB9CC\uB4DC\uC138\uC694."}</p>
+  <label class="fld"><span>\uC9C0\uC6B0\uB824\uBA74 "\uC9C0\uC6B0\uAE30"\uB77C\uACE0 \uC801\uC73C\uC138\uC694</span><i><input id="w-sure" data-hold autocomplete="off"></i></label><div class="acts"><button type="button" class="btn line" id="wipe">\uC774 \uAE30\uAE30\uC758 \uAE30\uB85D \uC9C0\uC6B0\uAE30</button></div></section>`;
+}
 var modulesView = () => `<header class="hero small"><h1>\uC810\uAC80 \uBAA8\uB4C8</h1><p>\uC218\uC6A9\uAC00, \uC774\uB825, \uBD80\uC801\uD569 \uAD00\uB9AC\uB294 \uBAA8\uB4E0 \uBAA8\uB4C8\uC774 \uD568\uAED8 \uC501\uB2C8\uB2E4.</p></header><section>${modules.map((m) => `<a class="row" href="#home"><span><b>${esc(m.title)}</b><small>${esc(m.period)} \xB7 ${esc(m.form)}</small></span><em class="tag">\uC0AC\uC6A9 \uC911</em></a>`).join("")}${planned.map((m) => `<div class="row off"><span><b>${esc(m.title)}</b><small>${esc(m.period)} \xB7 ${esc(m.form)}</small></span><em class="tag draft">\uC608\uC815</em></div>`).join("")}</section><section><h2>\uD310\uC815 \uAE30\uC900</h2><p>${esc(STANDARD.id)}</p><p class="hint">\uD655\uC815\uD55C \uAE30\uB85D\uC5D0\uB294 \uB2F9\uC2DC \uAE30\uC900 \uC774\uB984\uC774 \uD568\uAED8 \uB0A8\uC2B5\uB2C8\uB2E4.</p></section>
-  ${driveHtml(true)}${whereHtml()}<section><h2>\uBC31\uC5C5\uACFC \uC62E\uAE30\uAE30</h2><p>\uD734\uB300\uD3F0\uC744 \uBC14\uAFB8\uAC70\uB098 \uC783\uC5B4\uBC84\uB9B4 \uB54C\uB97C \uB300\uBE44\uD574 \uD55C \uB2EC\uC5D0 \uD55C \uBC88 \uBC31\uC5C5 \uD30C\uC77C\uC744 \uB9CC\uB4E4\uC5B4 \uB450\uC138\uC694. \uB2E4\uB978 \uAE30\uAE30\uB85C \uC62E\uAE38 \uB54C\uB294 \uADF8 \uAE30\uAE30\uC5D0\uC11C "\uBC31\uC5C5 \uAC00\uC838\uC624\uAE30"\uB97C \uB204\uB985\uB2C8\uB2E4.</p><p class="hint">${local.get("esi.backup") ? `\uB9C8\uC9C0\uB9C9 \uBC31\uC5C5: ${esc(local.get("esi.backup"))}` : "\uC774 \uAE30\uAE30\uC5D0\uC11C \uB9CC\uB4E0 \uBC31\uC5C5\uC774 \uC544\uC9C1 \uC5C6\uC2B5\uB2C8\uB2E4."}</p><div class="acts"><button type="button" class="btn" id="export" hidden>\uBC31\uC5C5 \uD30C\uC77C \uB9CC\uB4E4\uAE30</button><button type="button" class="btn line" id="import">\uBC31\uC5C5 \uAC00\uC838\uC624\uAE30</button><input id="backup" type="file" accept=".json,application/json" hidden></div></section>
-  <section><h2>\uBC84\uC804 \uC815\uBCF4</h2><p><b>${VERSION}</b> (\uBC88\uD638 ${BUILD}) \xB7 ${RELEASED}</p><ul>${CHANGES.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>`;
+  ${driveHtml(true)}${whereHtml()}<section><h2>\uBC31\uC5C5\uACFC \uC62E\uAE30\uAE30</h2><p>\uD734\uB300\uD3F0\uC744 \uBC14\uAFB8\uAC70\uB098 \uC783\uC5B4\uBC84\uB9B4 \uB54C\uB97C \uB300\uBE44\uD574 \uD55C \uB2EC\uC5D0 \uD55C \uBC88 \uBC31\uC5C5 \uD30C\uC77C\uC744 \uB9CC\uB4E4\uC5B4 \uB450\uC138\uC694. \uB2E4\uB978 \uAE30\uAE30\uB85C \uC62E\uAE38 \uB54C\uB294 \uADF8 \uAE30\uAE30\uC5D0\uC11C "\uBC31\uC5C5 \uAC00\uC838\uC624\uAE30"\uB97C \uB204\uB985\uB2C8\uB2E4.</p><p class="hint">${local.get("esi.backup") ? `\uB9C8\uC9C0\uB9C9 \uBC31\uC5C5: ${esc(local.get("esi.backup"))}` : "\uC774 \uAE30\uAE30\uC5D0\uC11C \uB9CC\uB4E0 \uBC31\uC5C5\uC774 \uC544\uC9C1 \uC5C6\uC2B5\uB2C8\uB2E4."}</p>${sealed ? `<form id="unlock" novalidate><p><b>\uC7A0\uAE34 \uBC31\uC5C5 \uD30C\uC77C\uC785\uB2C8\uB2E4.</b> \uB9CC\uB4E4 \uB54C \uC815\uD55C \uBE44\uBC00\uBC88\uD638\uB97C \uC801\uC73C\uC138\uC694.</p><label class="fld"><span>\uBC31\uC5C5 \uBE44\uBC00\uBC88\uD638</span><i><input id="u-pw" type="password" data-hold autocomplete="off"></i></label><div class="acts"><button type="button" class="btn line" id="unlockno">\uCDE8\uC18C</button><button class="btn">\uC5F4\uC5B4\uC11C \uAC00\uC838\uC624\uAE30</button></div></form>` : `<div class="grid"><label class="fld"><span>\uBC31\uC5C5 \uBE44\uBC00\uBC88\uD638 (${MIN_PASSWORD}\uC790 \uC774\uC0C1, \uC120\uD0DD)</span><i><input id="b-pw" type="password" data-hold autocomplete="new-password"></i></label><label class="fld"><span>\uBE44\uBC00\uBC88\uD638 \uD55C \uBC88 \uB354</span><i><input id="b-pw2" type="password" data-hold autocomplete="new-password"></i></label></div><p class="hint">\uBE44\uBC00\uBC88\uD638\uB97C \uBE44\uC6B0\uBA74 \uD30C\uC77C\uC744 \uBC1B\uC740 \uC0AC\uB78C\uC740 \uB204\uAD6C\uB098 \uC0C1\uD638, \uC774\uBA54\uC77C, \uC11C\uBA85\uC744 \uBCFC \uC218 \uC788\uC2B5\uB2C8\uB2E4. <b>\uBE44\uBC00\uBC88\uD638\uB97C \uC78A\uC73C\uBA74 \uC544\uBB34\uB3C4 \uC5F4 \uC218 \uC5C6\uC73C\uB2C8</b> \uB530\uB85C \uC801\uC5B4 \uB450\uC138\uC694.</p>`}<div class="acts"${sealed ? " hidden" : ""}><button type="button" class="btn" id="export" hidden>\uBC31\uC5C5 \uD30C\uC77C \uB9CC\uB4E4\uAE30</button><button type="button" class="btn line" id="import">\uBC31\uC5C5 \uAC00\uC838\uC624\uAE30</button><input id="backup" type="file" accept=".json,application/json" hidden></div></section>
+  ${wipeHtml()}<section><h2>\uBC84\uC804 \uC815\uBCF4</h2><p><b>${VERSION}</b> (\uBC88\uD638 ${BUILD}) \xB7 ${RELEASED}</p><ul>${CHANGES.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>`;
 var dashPick = "";
 function metersView() {
   const has2 = (id) => inspections.some((r) => r.customerId === id && r.module === "monthly" && r.status === "done");
@@ -2541,8 +2625,8 @@ async function start(cid, mid) {
   go("rec-" + rec.id);
   void saveDraft();
 }
-function jump(key) {
-  const e = document.getElementById("f-" + key);
+function jump(key2) {
+  const e = document.getElementById("f-" + key2);
   e?.closest("details")?.setAttribute("open", "");
   e?.scrollIntoView({ block: "center" });
   if (e?.matches("input,select,textarea")) e.focus({ preventScroll: true });
@@ -2550,13 +2634,13 @@ function jump(key) {
   setTimeout(() => e?.classList.remove("flash"), 1500);
 }
 function signPad(c) {
-  const g2 = c.getContext("2d"), key = c.dataset["sign"];
+  const g2 = c.getContext("2d"), key2 = c.dataset["sign"];
   let on = false, moved = false;
   g2.lineWidth = 6;
   g2.lineCap = "round";
   g2.lineJoin = "round";
   g2.strokeStyle = "#1b3f9c";
-  const v = edit?.rec.data[key];
+  const v = edit?.rec.data[key2];
   if (v?.startsWith("data:image/png")) {
     const i = new Image();
     i.onload = () => g2.drawImage(i, 0, 0, c.width, c.height);
@@ -2590,7 +2674,7 @@ function signPad(c) {
     s.width = 300;
     s.height = 110;
     s.getContext("2d").drawImage(c, 0, 0, 300, 110);
-    edit.rec.data[key] = s.toDataURL("image/png");
+    edit.rec.data[key2] = s.toDataURL("image/png");
     touch();
     refresh();
   };
@@ -2639,7 +2723,7 @@ async function allPhotos() {
   return out;
 }
 async function addPhoto(t) {
-  const file = t.files?.[0], key = t.dataset["photo"], rid = edit?.rec.id;
+  const file = t.files?.[0], key2 = t.dataset["photo"], rid = edit?.rec.id;
   if (!file || !rid) return;
   t.disabled = true;
   try {
@@ -2647,9 +2731,9 @@ async function addPhoto(t) {
     await store.put("photos", p);
     photos.set(p.id, p.data);
     if (edit?.rec.id !== rid) return;
-    edit.rec.data[key] = p.id;
-    const no = "pno." + key.split(".")[1], box = document.getElementById("f-" + no);
-    if (key.endsWith(".ir") && box && !box.value) box.value = edit.rec.data[no] = file.name.replace(/\.\w+$/, "");
+    edit.rec.data[key2] = p.id;
+    const no = "pno." + key2.split(".")[1], box = document.getElementById("f-" + no);
+    if (key2.endsWith(".ir") && box && !box.value) box.value = edit.rec.data[no] = file.name.replace(/\.\w+$/, "");
     touch();
     refresh();
     showPhotos();
@@ -2694,11 +2778,11 @@ main.addEventListener("input", (ev) => {
   touch();
   if (edit.rec.date) refresh();
 });
-var setPick = (key, v) => {
-  edit.rec.data[key] = v;
-  seen([key]);
+var setPick = (key2, v) => {
+  edit.rec.data[key2] = v;
+  seen([key2]);
   main.querySelectorAll("[data-pick]").forEach((b) => {
-    if (b.dataset["pick"] === key) {
+    if (b.dataset["pick"] === key2) {
       b.setAttribute("aria-pressed", String(b.dataset["v"] === v));
       const d = b.closest(".item").querySelector(".defect");
       if (d) d.hidden = v !== "\xD7";
@@ -2827,13 +2911,64 @@ main.addEventListener("click", async (ev) => {
     return;
   }
   if (b.id === "export") {
+    const p = $("#b-pw"), p2 = $("#b-pw2");
+    if (p.value !== p2.value) {
+      say("\uBE44\uBC00\uBC88\uD638 \uB450 \uCE78\uC774 \uC11C\uB85C \uB2E4\uB985\uB2C8\uB2E4", true);
+      p2.focus();
+      return;
+    }
+    if (p.value && p.value.length < MIN_PASSWORD) {
+      say(`\uBE44\uBC00\uBC88\uD638\uB294 ${MIN_PASSWORD}\uC790 \uC774\uC0C1\uC73C\uB85C \uC801\uC73C\uC138\uC694`, true);
+      p.focus();
+      return;
+    }
+    b.disabled = true;
     try {
-      if (await exportFile(`\uC804\uAE30\uC810\uAC80_\uBC31\uC5C5_${today()}.json`, new Blob([JSON.stringify(pack({ customers, inspections, revisions, staff, photos: await allPhotos() }))], { type: "application/json" }))) {
+      let text = JSON.stringify(pack({ customers, inspections, revisions, staff, photos: await allPhotos() }));
+      if (p.value) text = await lock(text, p.value);
+      if (await exportFile(`\uC804\uAE30\uC810\uAC80_\uBC31\uC5C5_${today()}${p.value ? "_\uC7A0\uAE40" : ""}.json`, new Blob([text], { type: "application/json" }))) {
         local.set("esi.backup", today());
+        p.value = p2.value = "";
         render();
       }
     } catch (x) {
       say("\uBC31\uC5C5 \uD30C\uC77C\uC744 \uB9CC\uB4E4\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uB2E4\uC2DC \uB20C\uB7EC \uC8FC\uC138\uC694.", true);
+      console.error(x);
+    }
+    b.disabled = false;
+    return;
+  }
+  if (b.id === "unlockno") {
+    sealed = null;
+    render();
+    return;
+  }
+  if (b.id === "wipe") {
+    if ($("#w-sure").value.trim() !== "\uC9C0\uC6B0\uAE30") {
+      say('\uC9C0\uC6B0\uB824\uBA74 \uCE78\uC5D0 "\uC9C0\uC6B0\uAE30"\uB77C\uACE0 \uC801\uC73C\uC138\uC694', true);
+      $("#w-sure").focus();
+      return;
+    }
+    if (syncing) {
+      say("\uB4DC\uB77C\uC774\uBE0C\uC5D0 \uB9DE\uCD94\uB294 \uC911\uC785\uB2C8\uB2E4. \uB05D\uB09C \uB4A4\uC5D0 \uB2E4\uC2DC \uB204\uB974\uC138\uC694", true);
+      return;
+    }
+    b.disabled = true;
+    clearTimeout(soon);
+    clearTimeout(timer);
+    edit = null;
+    try {
+      driveOff();
+      await store.wipe();
+      forgetLocal();
+      say("\uC774 \uAE30\uAE30\uC758 \uAE30\uB85D\uC744 \uC9C0\uC6E0\uC2B5\uB2C8\uB2E4");
+      setTimeout(() => {
+        location.hash = "home";
+        location.reload();
+      }, 1200);
+    } catch (x) {
+      b.disabled = false;
+      say("\uC9C0\uC6B0\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uB2E4\uC2DC \uB20C\uB7EC \uC8FC\uC138\uC694.", true);
       console.error(x);
     }
     return;
@@ -2842,13 +2977,22 @@ main.addEventListener("click", async (ev) => {
     b.disabled = true;
     return void driveGo();
   }
-  if (d["drive"] === "off") {
+  if (d["drive"] === "yes") {
+    b.disabled = true;
+    return void driveGo(true);
+  }
+  if (d["drive"] === "no") {
+    other = "";
     forget();
     drive.reset();
-    for (const k of ["who", "at", "base", "month"]) local.set("esi.drive." + k, null);
-    driveNote = "";
     driveState();
-    say("\uC5F0\uACB0\uC744 \uB04A\uC5C8\uC2B5\uB2C8\uB2E4. \uAE30\uB85D\uC740 \uC774 \uAE30\uAE30\uC640 \uB4DC\uB77C\uC774\uBE0C\uC5D0 \uADF8\uB300\uB85C \uC788\uC2B5\uB2C8\uB2E4");
+    render();
+    return;
+  }
+  if (d["drive"] === "off") {
+    driveOff();
+    driveState();
+    say("\uC5F0\uACB0\uC744 \uB04A\uC5C8\uC2B5\uB2C8\uB2E4. \uAE30\uB85D\uC740 \uC774 \uAE30\uAE30\uC640 \uB4DC\uB77C\uC774\uBE0C\uC5D0 \uADF8\uB300\uB85C \uC788\uC2B5\uB2C8\uB2E4. \uC5EC\uB7EC \uC0AC\uB78C\uC774 \uC4F0\uB294 \uAE30\uAE30\uB77C\uBA74 \uC544\uB798\uC5D0\uC11C \uC774 \uAE30\uAE30\uC758 \uAE30\uB85D\uC744 \uC9C0\uC6B0\uC138\uC694", true);
     render();
     return;
   }
@@ -2884,22 +3028,40 @@ main.addEventListener("change", async (ev) => {
   try {
     if (edit) await saveDraft();
     edit = null;
-    const file = readBackup(await t.files[0].text()), plan = merge({ customers, inspections, revisions, staff }, file);
-    const wanted = new Set(photoIds([...plan.inspections, ...plan.revisions]));
-    for (const p of file.photos) if (wanted.has(p.id) && !await store.get("photos", p.id)) {
-      await store.put("photos", p);
-      photos.set(p.id, p.data);
+    const text = await t.files[0].text();
+    t.value = "";
+    if (isLocked(text)) {
+      sealed = text;
+      render();
+      $("#u-pw")?.focus();
+      return;
     }
-    for (const r of plan.revisions) await store.put("revisions", r);
-    for (const s of plan.staff) await store.put("staff", s);
-    for (const c of plan.customers) await store.put("customers", c);
-    for (const r of plan.inspections) await store.put("inspections", r);
-    say(`\uC810\uAC80 \uAE30\uB85D ${plan.inspections.length}\uAC74, \uC218\uC6A9\uAC00 ${plan.customers.length}\uACF3, \uAE30\uC220\uC778\uB825 ${plan.staff.length}\uBA85\uC744 \uAC00\uC838\uC654\uC2B5\uB2C8\uB2E4${plan.conflicts.length ? `. \uC591\uCABD\uC5D0\uC11C \uB2E4\uB974\uAC8C \uACE0\uCE5C ${plan.conflicts.length}\uAC74\uC740 \uADF8\uB300\uB85C \uB450\uC5C8\uC2B5\uB2C8\uB2E4: ${plan.conflicts.join(", ")}` : ""}`, plan.conflicts.length > 0);
+    await restore(text);
   } catch (x) {
     say(`\uAC00\uC838\uC624\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. ${x.message}`, true);
   }
   t.value = "";
 });
+var sealed = null;
+async function restore(text) {
+  const file = readBackup(text), plan = merge({ customers, inspections, revisions, staff }, file);
+  const wanted = new Set(photoIds([...plan.inspections, ...plan.revisions]));
+  for (const p of file.photos) if (wanted.has(p.id) && !await store.get("photos", p.id)) {
+    await store.put("photos", p);
+    photos.set(p.id, p.data);
+  }
+  for (const r of plan.revisions) await store.put("revisions", r);
+  for (const s of plan.staff) await store.put("staff", s);
+  for (const c of plan.customers) await store.put("customers", c);
+  for (const r of plan.inspections) await store.put("inspections", r);
+  say(`\uC810\uAC80 \uAE30\uB85D ${plan.inspections.length}\uAC74, \uC218\uC6A9\uAC00 ${plan.customers.length}\uACF3, \uAE30\uC220\uC778\uB825 ${plan.staff.length}\uBA85\uC744 \uAC00\uC838\uC654\uC2B5\uB2C8\uB2E4${plan.conflicts.length ? `. \uC591\uCABD\uC5D0\uC11C \uB2E4\uB974\uAC8C \uACE0\uCE5C ${plan.conflicts.length}\uAC74\uC740 \uADF8\uB300\uB85C \uB450\uC5C8\uC2B5\uB2C8\uB2E4: ${plan.conflicts.join(", ")}` : ""}`, plan.conflicts.length > 0);
+}
+function forgetLocal() {
+  try {
+    for (const k of Object.keys(localStorage)) if (k.startsWith("esi.") && k !== "esi.install") localStorage.removeItem(k);
+  } catch {
+  }
+}
 async function saveStaff(s, done2) {
   try {
     const row4 = { ...s, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
@@ -2917,6 +3079,20 @@ main.addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const f = ev.target, btn = f.querySelector("button:not([type=button])");
   if (f.id === "rec") return void confirmRecord(btn);
+  if (f.id === "unlock") {
+    btn.disabled = true;
+    try {
+      const text = await unlock(sealed, $("#u-pw").value);
+      sealed = null;
+      await restore(text);
+      render();
+    } catch (x) {
+      btn.disabled = false;
+      say(`\uAC00\uC838\uC624\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. ${x.message}`, true);
+      $("#u-pw")?.focus();
+    }
+    return;
+  }
   if (f.id === "scan") return void startScan(btn);
   if (f.id === "staff") {
     const s = { ...editingStaff, name: $("#st-name").value.trim(), office: $("#st-office").value.trim(), email: $("#st-email").value.trim() };
@@ -3026,6 +3202,13 @@ async function boot(kept) {
   store.watch("revisions", (r) => got("revisions", () => revisions = r), fail);
   status(store.kind === "cloud" ? "\uC800\uC7A5\uB428" : "\uD734\uB300\uD3F0\uC5D0 \uC800\uC7A5");
   driveState();
+  store.onWipe = () => {
+    clearTimeout(soon);
+    clearTimeout(timer);
+    edit = null;
+    location.hash = "home";
+    location.reload();
+  };
   if (onDrive()) {
     store.onPut = () => driveSoon();
     document.addEventListener("visibilitychange", () => {
