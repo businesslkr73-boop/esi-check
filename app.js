@@ -320,6 +320,13 @@ function check(ctx) {
   return out;
 }
 
+// src/modules/forms.ts
+var FORMS = {
+  monthly: { ver: "2.0", date: "2026-12-30" },
+  thermal: { ver: "2.0", date: "2026-12-30" },
+  quality: { ver: "2.0", date: "2026-12-30" }
+};
+
 // src/core/ui.ts
 var last = (prev, k) => prev?.data[k] ? `<small class="prev">\uC9C0\uB09C ${esc(prev.data[k])}</small>` : "";
 var field = (c, k, label, unit = "", mode = "decimal") => `<label class="fld"><span>${esc(label)}</span><i><input id="f-${esc(k)}" data-k="${esc(k)}" inputmode="${mode}" autocomplete="off" value="${esc(c.rec.data[k])}">${unit ? `<b>${esc(unit)}</b>` : ""}</i>${last(c.prev, k)}</label>`;
@@ -403,8 +410,9 @@ function sheet() {
     o.push(`<image href="${s}" x="${x}" y="${y}" width="${w}" height="${h}"/>`);
     return true;
   };
-  const finish = (rec, title) => {
-    text(`${rec.rev ? `\uAC1C\uC815 ${rec.rev}` : "\uC791\uC131 \uC911"} \xB7 \uAE30\uC900: ${rec.standard}`, L, 1116, 10.5, "start");
+  const finish = (rec, title, form) => {
+    const was = rec.formVer && rec.formVer !== form.ver ? `, \uC791\uC131 \uB2F9\uC2DC ${rec.formVer}` : "", foot = `${rec.rev ? `\uAC1C\uC815 ${rec.rev}` : "\uC791\uC131 \uC911"} \xB7 \uC591\uC2DD ${form.ver} (${form.date}${was}) \xB7 \uAE30\uC900: ${rec.standard}`;
+    text(foot, L, 1116, fit(foot, W, 10.5), "start");
     if (rec.status === "draft") o.push('<text x="413" y="600" font-size="90" text-anchor="middle" fill="#c22" fill-opacity=".13" font-weight="700" transform="rotate(-30 413 600)">\uC791\uC131 \uC911</text>');
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 827 1169" width="827" height="1169" font-family="'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif" role="img" aria-label="${esc(rec.customer.name)} ${title}"><rect width="827" height="1169" fill="#fff"/>${o.join("")}</svg>`;
   };
@@ -580,7 +588,7 @@ function paper({ rec }) {
     image(s, 666, y + 1, 90, 33);
     text("(\uC778)", 770, y + 22);
   });
-  return finish(rec, "\uC6D4\uAC04 \uC810\uAC80\uAE30\uB85D\uD45C");
+  return finish(rec, "\uC6D4\uAC04 \uC810\uAC80\uAE30\uB85D\uD45C", FORMS.monthly);
 }
 
 // src/modules/monthly/index.ts
@@ -589,6 +597,7 @@ var monthly = {
   title: "\uC6D4\uAC04 \uC810\uAC80",
   period: "\uC6D4\uCC28",
   form: "\uBCC4\uC9C0 1\uD638",
+  version: FORMS.monthly,
   /** 지난 기록에서는 '해당없음'과 설비 수량만 가져온다. 적합 판정과 측정값은 매번 새로 넣는다. */
   init(c, prev) {
     const d = { kind: "\uC6D4\uCC28", visit: "", "visit.need": String(visitPlan(c).times ?? "") };
@@ -832,7 +841,7 @@ function paper2({ rec, photo }) {
   box(166, 1063, 621, 36);
   text("\uC804\uB825\uD4E8\uC988 \uC811\uC18D\uBD80 : 75 \u2103 \uC774\uC0C1 / \uBCC0\uC555\uAE30 \uCCA0\uC2EC : 120 \u2103, \uC5D0\uD3ED\uC2DC : 80 \u2103 \uC774\uC0C1 - \uC774\uC0C1", 174, 1078, 11.5, "start");
   text("MCCB \uB2E8\uC790 : 60 \u2103 \uC774\uC0C1 / \uCF00\uC774\uBE14(IV) : 60 \u2103, \uCF00\uC774\uBE14(HIV) : 75 \u2103, \uCF00\uC774\uBE14(CV) : 90 \u2103 \uC774\uC0C1 - \uC774\uC0C1", 174, 1093, 11.5, "start");
-  return finish(rec, "\uC5F4\uD654\uC0C1 \uCE21\uC815\uAE30\uB85D\uD45C");
+  return finish(rec, "\uC5F4\uD654\uC0C1 \uCE21\uC815\uAE30\uB85D\uD45C", FORMS.thermal);
 }
 
 // src/modules/thermal/index.ts
@@ -841,6 +850,7 @@ var thermal = {
   title: "\uC5F4\uD654\uC0C1",
   period: "\uBD84\uAE30",
   form: "\uBCC4\uC9C0 7\uD638",
+  version: FORMS.thermal,
   /** 지난 기록에서는 부위 목록과 장비만 가져온다. 온도와 사진은 매번 새로 넣는다. */
   init(c, prev) {
     const d = { kind: "\uBD84\uAE30", volt: c.volt, device: "\uC801\uC678\uC120\uC5F4\uD654\uC0C1\uCE74\uBA54\uB77C", "target.1": "\uC218\uC804, \uBC30\uC804\uC124\uBE44", "target.2": "\uC218\uC804, \uBC30\uC804\uC124\uBE44" };
@@ -1063,7 +1073,7 @@ function paper3({ rec }) {
     });
   });
   text("[\uBE44\uACE0] \uC804\uC555\xB7\uC804\uB958\uC5D0 \uD568\uC720\uB41C \uACE0\uC870\uD30C(THD)\uB294 \uD544\uC694\uD560 \uB54C \uCE21\uC815\uD558\uB294 \uCC38\uACE0\uAC12\uC785\uB2C8\uB2E4.", L, 1040, 12, "start");
-  return finish(rec, "\uC804\uC6D0\uD488\uC9C8 \uCE21\uC815\uAE30\uB85D\uD45C");
+  return finish(rec, "\uC804\uC6D0\uD488\uC9C8 \uCE21\uC815\uAE30\uB85D\uD45C", FORMS.quality);
 }
 
 // src/modules/quality/index.ts
@@ -1072,6 +1082,7 @@ var quality = {
   title: "\uC804\uC6D0\uD488\uC9C8",
   period: "\uC5F0\uCC28",
   form: "\uBCC4\uC9C0 8\uD638",
+  version: FORMS.quality,
   /** 뱅크 이름과 용량만 미리 넣는다. 측정값은 매번 새로 넣는다. */
   init(c, prev) {
     const d = { kind: "\uC5F0\uCC28" };
@@ -1272,14 +1283,14 @@ function dashboard(list, picked, c, recs) {
 }
 
 // src/version.ts
-var VERSION = "0.11.0";
-var BUILD = 15;
+var VERSION = "0.12.0";
+var BUILD = 16;
 var RELEASED = "2026-12-30";
 var CHANGES = [
-  "\uBC31\uC5C5 \uD30C\uC77C\uC5D0 \uBE44\uBC00\uBC88\uD638\uB97C \uAC78 \uC218 \uC788\uC2B5\uB2C8\uB2E4",
-  "\uB2E4\uB978 \uAD6C\uAE00 \uACC4\uC815\uC73C\uB85C \uBC14\uAFB8\uBA74 \uAE30\uB85D\uC744 \uC62C\uB9AC\uAE30 \uC804\uC5D0 \uBA3C\uC800 \uBB3C\uC5B4\uBD05\uB2C8\uB2E4",
-  "\uC6F9\uC571\uC5D0\uC11C \uC774 \uAE30\uAE30\uC758 \uAE30\uB85D\uC744 \uBAA8\uB450 \uC9C0\uC6B8 \uC218 \uC788\uC2B5\uB2C8\uB2E4",
-  "\uC6F9\uC571\uC758 \uAE30\uB85D\uC744 \uB0B4 \uAD6C\uAE00 \uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC800\uC7A5\uD558\uACE0 \uB2E4\uB978 \uAE30\uAE30\uC640 \uB9DE\uCD9C \uC218 \uC788\uC2B5\uB2C8\uB2E4"
+  "\uC571 \uBC30\uACBD\uC5D0 \uC810\uAC80 \uC0AC\uC9C4\uC744 \uB123\uC5C8\uC2B5\uB2C8\uB2E4. \uC810\uAC80 \uC591\uC2DD\uACFC PDF\uB294 \uADF8\uB300\uB85C\uC785\uB2C8\uB2E4",
+  "\uD654\uBA74\uC744 \uB465\uADFC \uCE74\uB4DC\uC640 \uC605\uC740 \uC0C9\uC73C\uB85C \uBD80\uB4DC\uB7FD\uAC8C \uBC14\uAFE8\uC2B5\uB2C8\uB2E4",
+  "\uC0AC\uC6A9 \uC911\uC778 \uC591\uC2DD\uC758 \uBC84\uC804\uC744 \uBAA8\uB4C8 \uD654\uBA74\uACFC \uC810\uAC80 \uC591\uC2DD \uC544\uB798\uCABD\uC5D0 \uD45C\uAE30\uD569\uB2C8\uB2E4",
+  "\uBC31\uC5C5 \uD30C\uC77C\uC5D0 \uBE44\uBC00\uBC88\uD638\uB97C \uAC78 \uC218 \uC788\uC2B5\uB2C8\uB2E4"
 ];
 
 // src/core/history.ts
@@ -2259,7 +2270,7 @@ async function startScan(btn) {
       photos.set(p.id, p.data);
       data[`photo.scan.${i + 1}`] = p.id;
     }
-    let rec = { id: uid(), module: mod.id, customerId: c.id, customer: structuredClone(c), date, status: "draft", data, rev: 0, standard: STANDARD.id, origin: "\uAE30\uC874 \uC885\uC774 \uAE30\uB85D\uC5D0\uC11C \uC62E\uAE34 \uC790\uB8CC\uC785\uB2C8\uB2E4.", updatedAt: (/* @__PURE__ */ new Date()).toISOString(), scan: { todo: [], doubt: [] } }, dropped = [];
+    let rec = { id: uid(), module: mod.id, customerId: c.id, customer: structuredClone(c), date, status: "draft", data, rev: 0, standard: STANDARD.id, formVer: mod.version.ver, origin: "\uAE30\uC874 \uC885\uC774 \uAE30\uB85D\uC5D0\uC11C \uC62E\uAE34 \uC790\uB8CC\uC785\uB2C8\uB2E4.", updatedAt: (/* @__PURE__ */ new Date()).toISOString(), scan: { todo: [], doubt: [] } }, dropped = [];
     if (r) ({ rec, dropped } = applyScan(rec, r, mod));
     await store.put("inspections", rec);
     inspections = [...inspections.filter((x) => x.id !== rec.id), rec];
@@ -2300,7 +2311,7 @@ function formView(id) {
   const live = edit?.rec.id === id && !edit.base ? edit.rec : inspections.find((x) => x.id === id);
   if (!live) return '<p class="hint">\uAE30\uB85D\uC744 \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.</p>';
   const revs = revisions.filter((r) => r.inspectionId === id).sort((a, b) => b.rev - a.rev);
-  return `<header class="hero small"><a href="#home">\uBAA9\uB85D</a><h1>${esc(live.customer.name)}</h1><p>${esc(live.date)} ${badge(live)}</p><div class="acts"><button type="button" class="btn" id="pdf" data-id="${esc(id)}" hidden>PDF \uC800\uC7A5</button>${live.status === "done" ? `<a class="btn" id="mail" href="#mail-${esc(id)}" hidden>\uBA54\uC77C \uBCF4\uB0B4\uAE30</a>` : ""}<a class="btn line" href="#rec-${esc(id)}">${live.status === "done" ? "\uC815\uC815\uD558\uAE30" : "\uC774\uC5B4\uC11C \uC791\uC131"}</a></div></header>
+  return `<header class="hero small"><a href="#home">\uBAA9\uB85D</a><h1>${esc(live.customer.name)}</h1><p>${esc(live.date)} \xB7 ${esc(moduleOf(live.module).title)} \uC591\uC2DD ${esc(moduleOf(live.module).version.ver)} ${badge(live)}</p><div class="acts"><button type="button" class="btn" id="pdf" data-id="${esc(id)}" hidden>PDF \uC800\uC7A5</button>${live.status === "done" ? `<a class="btn" id="mail" href="#mail-${esc(id)}" hidden>\uBA54\uC77C \uBCF4\uB0B4\uAE30</a>` : ""}<a class="btn line" href="#rec-${esc(id)}">${live.status === "done" ? "\uC815\uC815\uD558\uAE30" : "\uC774\uC5B4\uC11C \uC791\uC131"}</a></div></header>
   <div class="paper">${moduleOf(live.module).paper(context(live))}</div>${scanPages(live).length ? `<section><h2>\uC6D0\uBCF8 \uC885\uC774 \uAE30\uB85D</h2>${scanPages(live).map((k, i) => {
     const p = photos.get(live.data[k]);
     return p ? `<img class="scanfull" alt="\uC6D0\uBCF8 ${i + 1}\uCABD" src="${esc(p)}">` : '<p class="hint">\uC0AC\uC9C4\uC744 \uBD88\uB7EC\uC624\uB294 \uC911\uC774\uAC70\uB098 \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.</p>';
@@ -2459,7 +2470,7 @@ function wipeHtml() {
   return `<section><h2>\uC774 \uAE30\uAE30\uC758 \uAE30\uB85D \uC9C0\uC6B0\uAE30</h2><p>\uC5EC\uB7EC \uC0AC\uB78C\uC774 \uC4F0\uB294 \uAE30\uAE30\uC774\uAC70\uB098, \uAE30\uAE30\uB97C \uB118\uACA8\uC8FC\uAC70\uB098, \uB2E4\uB978 \uAD6C\uAE00 \uACC4\uC815\uC73C\uB85C \uBC14\uAFC0 \uB54C \uC501\uB2C8\uB2E4. \uC774 \uBE0C\uB77C\uC6B0\uC800\uC5D0 \uC788\uB294 \uC218\uC6A9\uAC00 ${customers.length}\uACF3, \uC810\uAC80 \uAE30\uB85D ${inspections.length}\uAC74\uACFC \uC0AC\uC9C4, \uC791\uC131 \uC911\uC778 \uB0B4\uC6A9\uC744 \uBAA8\uB450 \uC9C0\uC6C1\uB2C8\uB2E4.</p><p class="find warn">\uB418\uB3CC\uB9B4 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. ${safe ? "\uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC62C\uB77C\uAC04 \uAE30\uB85D\uC740 \uADF8\uB300\uB85C \uC788\uACE0, \uB2E4\uC2DC \uC5F0\uACB0\uD558\uBA74 \uBC1B\uC544 \uC635\uB2C8\uB2E4." : linked() ? "\uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC544\uC9C1 \uC62C\uB77C\uAC00\uC9C0 \uC54A\uC740 \uAE30\uB85D\uC774 \uC788\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uBA3C\uC800 \uB4DC\uB77C\uC774\uBE0C\uC5D0 \uB85C\uADF8\uC778\uD574 \uB9DE\uCD94\uC138\uC694." : "\uB4DC\uB77C\uC774\uBE0C\uB098 \uBC31\uC5C5 \uD30C\uC77C\uC5D0 \uC5C6\uB294 \uAE30\uB85D\uC740 \uC601\uC601 \uC0AC\uB77C\uC9D1\uB2C8\uB2E4. \uBA3C\uC800 \uBC31\uC5C5 \uD30C\uC77C\uC744 \uB9CC\uB4DC\uC138\uC694."}</p>
   <label class="fld"><span>\uC9C0\uC6B0\uB824\uBA74 "\uC9C0\uC6B0\uAE30"\uB77C\uACE0 \uC801\uC73C\uC138\uC694</span><i><input id="w-sure" data-hold autocomplete="off"></i></label><div class="acts"><button type="button" class="btn line" id="wipe">\uC774 \uAE30\uAE30\uC758 \uAE30\uB85D \uC9C0\uC6B0\uAE30</button></div></section>`;
 }
-var modulesView = () => `<header class="hero small"><h1>\uC810\uAC80 \uBAA8\uB4C8</h1><p>\uC218\uC6A9\uAC00, \uC774\uB825, \uBD80\uC801\uD569 \uAD00\uB9AC\uB294 \uBAA8\uB4E0 \uBAA8\uB4C8\uC774 \uD568\uAED8 \uC501\uB2C8\uB2E4.</p></header><section>${modules.map((m) => `<a class="row" href="#home"><span><b>${esc(m.title)}</b><small>${esc(m.period)} \xB7 ${esc(m.form)}</small></span><em class="tag">\uC0AC\uC6A9 \uC911</em></a>`).join("")}${planned.map((m) => `<div class="row off"><span><b>${esc(m.title)}</b><small>${esc(m.period)} \xB7 ${esc(m.form)}</small></span><em class="tag draft">\uC608\uC815</em></div>`).join("")}</section><section><h2>\uD310\uC815 \uAE30\uC900</h2><p>${esc(STANDARD.id)}</p><p class="hint">\uD655\uC815\uD55C \uAE30\uB85D\uC5D0\uB294 \uB2F9\uC2DC \uAE30\uC900 \uC774\uB984\uC774 \uD568\uAED8 \uB0A8\uC2B5\uB2C8\uB2E4.</p></section>
+var modulesView = () => `<header class="hero small"><h1>\uC810\uAC80 \uBAA8\uB4C8</h1><p>\uC218\uC6A9\uAC00, \uC774\uB825, \uBD80\uC801\uD569 \uAD00\uB9AC\uB294 \uBAA8\uB4E0 \uBAA8\uB4C8\uC774 \uD568\uAED8 \uC501\uB2C8\uB2E4.</p></header><section>${modules.map((m) => `<a class="row" href="#home"><span><b>${esc(m.title)}</b><small>${esc(m.period)} \xB7 ${esc(m.form)} \xB7 <b>\uC591\uC2DD ${esc(m.version.ver)}</b> (${esc(m.version.date.replace(/-/g, "\u2011"))})</small></span><em class="tag">\uC0AC\uC6A9 \uC911</em></a>`).join("")}${planned.map((m) => `<div class="row off"><span><b>${esc(m.title)}</b><small>${esc(m.period)} \xB7 ${esc(m.form)}</small></span><em class="tag draft">\uC608\uC815</em></div>`).join("")}</section><section><h2>\uD310\uC815 \uAE30\uC900</h2><p>${esc(STANDARD.id)}</p><p class="hint">\uD655\uC815\uD55C \uAE30\uB85D\uC5D0\uB294 \uB2F9\uC2DC \uAE30\uC900 \uC774\uB984\uC774 \uD568\uAED8 \uB0A8\uC2B5\uB2C8\uB2E4.</p></section>
   ${driveHtml(true)}${whereHtml()}<section><h2>\uBC31\uC5C5\uACFC \uC62E\uAE30\uAE30</h2><p>\uD734\uB300\uD3F0\uC744 \uBC14\uAFB8\uAC70\uB098 \uC783\uC5B4\uBC84\uB9B4 \uB54C\uB97C \uB300\uBE44\uD574 \uD55C \uB2EC\uC5D0 \uD55C \uBC88 \uBC31\uC5C5 \uD30C\uC77C\uC744 \uB9CC\uB4E4\uC5B4 \uB450\uC138\uC694. \uB2E4\uB978 \uAE30\uAE30\uB85C \uC62E\uAE38 \uB54C\uB294 \uADF8 \uAE30\uAE30\uC5D0\uC11C "\uBC31\uC5C5 \uAC00\uC838\uC624\uAE30"\uB97C \uB204\uB985\uB2C8\uB2E4.</p><p class="hint">${local.get("esi.backup") ? `\uB9C8\uC9C0\uB9C9 \uBC31\uC5C5: ${esc(local.get("esi.backup"))}` : "\uC774 \uAE30\uAE30\uC5D0\uC11C \uB9CC\uB4E0 \uBC31\uC5C5\uC774 \uC544\uC9C1 \uC5C6\uC2B5\uB2C8\uB2E4."}</p>${sealed ? `<form id="unlock" novalidate><p><b>\uC7A0\uAE34 \uBC31\uC5C5 \uD30C\uC77C\uC785\uB2C8\uB2E4.</b> \uB9CC\uB4E4 \uB54C \uC815\uD55C \uBE44\uBC00\uBC88\uD638\uB97C \uC801\uC73C\uC138\uC694.</p><label class="fld"><span>\uBC31\uC5C5 \uBE44\uBC00\uBC88\uD638</span><i><input id="u-pw" type="password" data-hold autocomplete="off"></i></label><div class="acts"><button type="button" class="btn line" id="unlockno">\uCDE8\uC18C</button><button class="btn">\uC5F4\uC5B4\uC11C \uAC00\uC838\uC624\uAE30</button></div></form>` : `<div class="grid"><label class="fld"><span>\uBC31\uC5C5 \uBE44\uBC00\uBC88\uD638 (${MIN_PASSWORD}\uC790 \uC774\uC0C1, \uC120\uD0DD)</span><i><input id="b-pw" type="password" data-hold autocomplete="new-password"></i></label><label class="fld"><span>\uBE44\uBC00\uBC88\uD638 \uD55C \uBC88 \uB354</span><i><input id="b-pw2" type="password" data-hold autocomplete="new-password"></i></label></div><p class="hint">\uBE44\uBC00\uBC88\uD638\uB97C \uBE44\uC6B0\uBA74 \uD30C\uC77C\uC744 \uBC1B\uC740 \uC0AC\uB78C\uC740 \uB204\uAD6C\uB098 \uC0C1\uD638, \uC774\uBA54\uC77C, \uC11C\uBA85\uC744 \uBCFC \uC218 \uC788\uC2B5\uB2C8\uB2E4. <b>\uBE44\uBC00\uBC88\uD638\uB97C \uC78A\uC73C\uBA74 \uC544\uBB34\uB3C4 \uC5F4 \uC218 \uC5C6\uC73C\uB2C8</b> \uB530\uB85C \uC801\uC5B4 \uB450\uC138\uC694.</p>`}<div class="acts"${sealed ? " hidden" : ""}><button type="button" class="btn" id="export" hidden>\uBC31\uC5C5 \uD30C\uC77C \uB9CC\uB4E4\uAE30</button><button type="button" class="btn line" id="import">\uBC31\uC5C5 \uAC00\uC838\uC624\uAE30</button><input id="backup" type="file" accept=".json,application/json" hidden></div></section>
   ${wipeHtml()}<section><h2>\uBC84\uC804 \uC815\uBCF4</h2><p><b>${VERSION}</b> (\uBC88\uD638 ${BUILD}) \xB7 ${RELEASED}</p><ul>${CHANGES.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>`;
 var dashPick = "";
@@ -2588,7 +2599,7 @@ async function confirmRecord(btn) {
     if (now && (now.rev !== e.rec.rev || now.status === "done" !== !!e.base)) throw new Error("\uB2E4\uB978 \uAE30\uAE30\uC5D0\uC11C \uBA3C\uC800 \uD655\uC815\uD588\uC2B5\uB2C8\uB2E4. \uBAA9\uB85D\uC5D0\uC11C \uB2E4\uC2DC \uC5EC\uC138\uC694.");
     const at = (/* @__PURE__ */ new Date()).toISOString();
     const rev = makeRevision(e.rec, e.base, mod, (e.base ? reason : e.rec.scan ? "\uC885\uC774 \uAE30\uB85D\uC5D0\uC11C \uC62E\uAE40" : "\uCD5C\uCD08 \uD655\uC815") + (miss.length ? ` (\uBE48\uCE78 ${miss.length}\uAC1C)` : ""), at);
-    const done2 = { ...structuredClone(e.rec), status: "done", rev: rev.rev, standard: STANDARD.id, updatedAt: at, origin: e.rec.scan ? e.rec.origin : "" };
+    const done2 = { ...structuredClone(e.rec), status: "done", rev: rev.rev, standard: STANDARD.id, formVer: moduleOf(e.rec.module).version.ver, updatedAt: at, origin: e.rec.scan ? e.rec.origin : "" };
     await store.put("revisions", rev);
     await store.put("inspections", done2);
     local.set("esi.edit." + done2.id, null);
@@ -2615,7 +2626,7 @@ async function start(cid, mid) {
     go("rec-" + open.id);
     return;
   }
-  const rec = { id: uid(), module: mod.id, customerId: cid, customer: structuredClone(c), date: today(), status: "draft", data: {}, rev: 0, standard: STANDARD.id, origin: "", updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
+  const rec = { id: uid(), module: mod.id, customerId: cid, customer: structuredClone(c), date: today(), status: "draft", data: {}, rev: 0, standard: STANDARD.id, formVer: mod.version.ver, origin: "", updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
   const ctx = context(rec);
   rec.data = mod.init(c, ctx.prev);
   rec.data["inspector"] = local.get("esi.name") ?? "";
@@ -3161,6 +3172,12 @@ main.addEventListener("submit", async (ev) => {
 addEventListener("hashchange", () => {
   render();
   scrollTo(0, 0);
+  main.classList.remove("enter");
+  void main.offsetWidth;
+  main.classList.add("enter");
+});
+main.addEventListener("animationend", (e) => {
+  if (e.target === main) main.classList.remove("enter");
 });
 async function boot(kept) {
   if (kept?.edit) edit = kept.edit;
