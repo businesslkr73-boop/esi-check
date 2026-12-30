@@ -1144,10 +1144,10 @@ function itemLine(rec, key2) {
 var spot = (key2) => /^pf/.test(key2) ? "lv" : /\.leak/.test(key2) ? "gnd" : /^b\d+\./.test(key2) ? "tr" : /^(peak|maxkw|meter\.)/.test(key2) ? "mof" : "";
 var heatSpot = (name2) => PLAN.find((p) => p[4].test(name2.toUpperCase()))?.[0] ?? "";
 function plantOf(all, c) {
-  const mine = all.filter((r) => r.customerId === c.id && r.status === "done").sort((a, b) => b.date.localeCompare(a.date) || b.updatedAt.localeCompare(a.updatedAt)), last2 = (m) => mine.find((r) => r.module === m) ?? null;
+  const mine2 = all.filter((r) => r.customerId === c.id && r.status === "done").sort((a, b) => b.date.localeCompare(a.date) || b.updatedAt.localeCompare(a.updatedAt)), last2 = (m) => mine2.find((r) => r.module === m) ?? null;
   const M = last2("monthly"), H2 = last2("thermal"), Q2 = last2("quality"), more = {}, heat = {}, extra = [];
   if (M) {
-    const older = mine.filter((r) => r.module === "monthly" && r.id !== M.id && r.date <= M.date);
+    const older = mine2.filter((r) => r.module === "monthly" && r.id !== M.id && r.date <= M.date);
     for (const f of check({ rec: M, prev: older[0] ?? null, siblings: older })) {
       const at = f.key && f.level !== "info" ? spot(f.key) : "";
       if (at) (more[at] ??= []).push({ state: "warn", name: "\uCE21\uC815\uAC12", text: f.text });
@@ -1367,14 +1367,14 @@ function dashboard(list, picked, c, recs) {
 }
 
 // src/version.ts
-var VERSION = "0.13.0";
-var BUILD = 17;
+var VERSION = "0.14.0";
+var BUILD = 18;
 var RELEASED = "2026-12-30";
 var CHANGES = [
-  "\uC124\uBE44 \uD654\uBA74\uC744 \uC0C8\uB85C \uB9CC\uB4E4\uC5C8\uC2B5\uB2C8\uB2E4. \uC124\uBE44\uB97C \uB204\uB974\uBA74 \uB9C8\uC9C0\uB9C9 \uC810\uAC80 \uACB0\uACFC\uAC00 \uB098\uC635\uB2C8\uB2E4",
-  "\uC810\uAC80 \uC0C1\uD0DC, \uC5F4\uD654\uC0C1, \uC804\uC6D0\uD488\uC9C8\uB85C \uBC14\uAFD4 \uBCFC \uC218 \uC788\uC2B5\uB2C8\uB2E4",
-  "\uBD80\uC801\uD569\uACFC \uC8FC\uC758\uB9CC \uBAA8\uC544 \uBCF4\uC5EC \uC8FC\uACE0, \uB204\uB974\uBA74 \uADF8 \uC124\uBE44\uB85C \uC774\uB3D9\uD569\uB2C8\uB2E4",
-  "\uC124\uBE44 \uD654\uBA74\uB9CC \uC5B4\uB450\uC6B4 \uAD00\uC81C \uD1A4\uC774\uACE0, \uC810\uAC80 \uC785\uB825\uACFC \uC591\uC2DD\uC740 \uADF8\uB300\uB85C\uC785\uB2C8\uB2E4"
+  "\uAD6C\uC131\uC0AC\uC5C5\uC790\uB9C8\uB2E4 \uC790\uAE30 \uC218\uC6A9\uAC00\uB9CC \uBCF4\uC774\uACE0, \uAD00\uB9AC\uC790\uB294 \uBAA8\uB450 \uBD05\uB2C8\uB2E4",
+  "\uAD00\uB9AC\uC790\uC6A9 \uD1B5\uD569 \uD604\uD669: \uAD6C\uC131\uC6D0\uBCC4 \uC9C4\uD589, \uB0A8\uC740 \uBC29\uBB38, \uBBF8\uC870\uCE58 \uBD80\uC801\uD569",
+  "\uC791\uC131\uC790\uC758 \uC774\uBA54\uC77C\uACFC \uC804\uD654\uBC88\uD638\uB97C \uB4F1\uB85D\uD558\uBA74 \uBA54\uC77C \uB05D\uC778\uC0AC\uC640 \uCC38\uC870\uC5D0 \uB4E4\uC5B4\uAC11\uB2C8\uB2E4",
+  "\uBA54\uC77C \uD654\uBA74\uC5D0 \uBC1B\uB294 \uC0AC\uB78C \uC8FC\uC18C \uBCF5\uC0AC \uB2E8\uCD94\uB97C \uB123\uC5C8\uC2B5\uB2C8\uB2E4"
 ];
 
 // src/core/history.ts
@@ -1407,6 +1407,65 @@ function makeRevision(rec, base, mod, reason, at) {
   };
 }
 
+// src/core/members.ts
+var ROUNDS = 2e5;
+var B64 = { on: (b) => btoa(String.fromCharCode(...b)), off: (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)) };
+var MIN_PIN = 4;
+async function derive(pin, salt, rounds) {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin.normalize("NFC")), "PBKDF2", false, ["deriveBits"]);
+  return B64.on(new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: rounds }, k, 256)));
+}
+async function makePin(pin) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  return `${ROUNDS}:${B64.on(salt)}:${await derive(pin, salt, ROUNDS)}`;
+}
+async function checkPin(pin, saved) {
+  if (!saved) return true;
+  const [r, s, v] = saved.split(":"), n = Number(r);
+  if (!s || !v || !Number.isInteger(n) || n < 1 || n > 5e6) return false;
+  try {
+    return await derive(pin, B64.off(s), n) === v;
+  } catch {
+    return false;
+  }
+}
+var active3 = (staff2) => staff2.filter((s) => !s.gone).sort((a, b) => a.name.localeCompare(b.name, "ko"));
+var workers = (staff2) => active3(staff2).filter((s) => !s.desk);
+var divided = (staff2) => active3(staff2).some((s) => s.admin);
+var ticket = (s) => `${s.id}|${s.pin ?? ""}`;
+var whoIs = (staff2, saved) => active3(staff2).find((s) => ticket(s) === saved) ?? null;
+function visible(all, staff2, me2, pick2 = "") {
+  if (!divided(staff2)) return { customers: all.customers, inspections: all.inspections };
+  if (!me2) return { customers: [], inspections: [] };
+  const id = me2.admin ? pick2 : me2.id;
+  if (!id) return { customers: all.customers, inspections: all.inspections };
+  const customers2 = all.customers.filter((c) => c.staff === id), ids = new Set(customers2.map((c) => c.id));
+  return { customers: customers2, inspections: all.inspections.filter((r) => ids.has(r.customerId)) };
+}
+var quarter = (d) => `${d.slice(0, 4)}-${Math.ceil(+d.slice(5, 7) / 3)}`;
+function dueOf(c, inspections2, now) {
+  const mine2 = inspections2.filter((r) => r.customerId === c.id), ok = mine2.filter((r) => r.status === "done"), of = (m) => ok.filter((r) => r.module === m);
+  const done2 = of("monthly").filter((r) => r.date.slice(0, 7) === now.slice(0, 7)).length, need = visitPlan(c).times ?? 1;
+  return {
+    c,
+    done: done2,
+    need,
+    finished: done2 >= need,
+    heat: of("thermal").some((r) => quarter(r.date) === quarter(now)),
+    power: of("quality").some((r) => r.date.slice(0, 4) === now.slice(0, 4)),
+    open: mine2.reduce((n, r) => n + moduleOf(r.module).defects(r).filter((d) => !d.fixed).length, 0),
+    last: ok.map((r) => r.date).sort().pop() ?? ""
+  };
+}
+var sumOf = (staff2, dues) => {
+  const add = (f) => dues.reduce((n, d) => n + f(d), 0);
+  return { staff: staff2, dues, finished: add((d) => +d.finished), done: add((d) => Math.min(d.done, d.need)), need: add((d) => d.need), open: add((d) => d.open), heat: add((d) => +d.heat), power: add((d) => +d.power), weight: Math.round(add((d) => visitPlan(d.c).weight ?? 0) * 10) / 10, last: dues.map((d) => d.last).sort().pop() ?? "" };
+};
+function summary2(all, staff2, now) {
+  const team = workers(staff2), dues = all.customers.map((c) => dueOf(c, all.inspections, now));
+  return { people: team.map((s) => sumOf(s, dues.filter((d) => d.c.staff === s.id))), free: sumOf(null, dues.filter((d) => !team.some((s) => s.id === d.c.staff))), total: sumOf(null, dues) };
+}
+
 // src/core/staff.ts
 var PER_HEAD = 60;
 var PER_PERSON = 78;
@@ -1416,17 +1475,17 @@ var loadOf = (list) => {
   return { n: list.length, sum: Math.round(w.reduce((s, x) => s + x, 0) * 10) / 10, unknown: list.length - w.length };
 };
 function loads(customers2, staff2) {
-  const mine = customers2.filter((c) => c.mode === "\uB300\uD589" && agentOf(c) === "\uB300\uD589\uC0AC\uC5C5\uC790"), on = staff2.filter((s) => !s.gone).sort((a, b) => a.name.localeCompare(b.name, "ko"));
-  const none = mine.filter((c) => !on.some((s) => s.id === c.staff)), names = [...new Set(on.map(officeOf))].sort((a, b) => a.localeCompare(b, "ko")), freeIn = names.length === 1;
+  const mine2 = customers2.filter((c) => c.mode === "\uB300\uD589" && agentOf(c) === "\uB300\uD589\uC0AC\uC5C5\uC790"), on = staff2.filter((s) => !s.gone && !s.desk).sort((a, b) => a.name.localeCompare(b.name, "ko"));
+  const none = mine2.filter((c) => !on.some((s) => s.id === c.staff)), names = [...new Set(on.map(officeOf))].sort((a, b) => a.localeCompare(b, "ko")), freeIn = names.length === 1;
   const offices = names.map((office) => {
     const team = on.filter((s) => officeOf(s) === office), people = team.map((s) => {
-      const l2 = loadOf(mine.filter((c) => c.staff === s.id));
+      const l2 = loadOf(mine2.filter((c) => c.staff === s.id));
       return { ...l2, staff: s, over: l2.sum > PER_PERSON };
     });
-    const l = loadOf([...mine.filter((c) => team.some((s) => s.id === c.staff)), ...freeIn ? none : []]), limit = team.length * PER_HEAD;
+    const l = loadOf([...mine2.filter((c) => team.some((s) => s.id === c.staff)), ...freeIn ? none : []]), limit = team.length * PER_HEAD;
     return { ...l, office, people, limit, over: l.sum > limit };
   });
-  return { offices, free: loadOf(none), freeIn, total: loadOf(mine) };
+  return { offices, free: loadOf(none), freeIn, total: loadOf(mine2) };
 }
 
 // src/core/idb.ts
@@ -1620,9 +1679,9 @@ function readBackup(text) {
   };
 }
 var photoIds = (rows) => [...new Set(rows.flatMap((r) => Object.keys(r.data).filter((k) => k.startsWith("photo.")).map((k) => r.data[k]).filter(Boolean)))];
-function merge(mine, theirs) {
+function merge(mine2, theirs) {
   const by = (l) => new Map(l.map((x) => [x.id, x]));
-  const c = by(mine.customers), i = by(mine.inspections), r = by(mine.revisions), s = by(mine.staff ?? []);
+  const c = by(mine2.customers), i = by(mine2.inspections), r = by(mine2.revisions), s = by(mine2.staff ?? []);
   const clash = new Set(theirs.revisions.filter((x) => {
     const m = r.get(x.id);
     return m && m.at !== x.at;
@@ -1650,7 +1709,7 @@ function merge(mine, theirs) {
 
 // src/core/lock.ts
 var KIND2 = "esi-locked";
-var ROUNDS = 6e5;
+var ROUNDS2 = 6e5;
 var MIN_PASSWORD = 8;
 var enc = (b) => {
   let s = "";
@@ -1665,8 +1724,8 @@ async function key(password, salt, rounds) {
 async function lock(text, password) {
   if (password.length < MIN_PASSWORD) throw new Error(`\uBE44\uBC00\uBC88\uD638\uB294 ${MIN_PASSWORD}\uC790 \uC774\uC0C1\uC774\uC5B4\uC57C \uD569\uB2C8\uB2E4.`);
   const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-  const data = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await key(password, salt, ROUNDS), new TextEncoder().encode(text)));
-  return JSON.stringify({ kind: KIND2, version: 1, rounds: ROUNDS, salt: enc(salt), iv: enc(iv), data: enc(data) });
+  const data = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await key(password, salt, ROUNDS2), new TextEncoder().encode(text)));
+  return JSON.stringify({ kind: KIND2, version: 1, rounds: ROUNDS2, salt: enc(salt), iv: enc(iv), data: enc(data) });
 }
 function isLocked(text) {
   try {
@@ -1804,27 +1863,27 @@ Content-Type: application/json\r
     return this.send(`\uACB9\uCE68\uBCF4\uAD00_${r.date}_${r.customer.name}_${r.updatedAt.slice(0, 19).replace(/:/g, "")}.json`, { esi: "kept", k: r.id }, JSON.stringify({ kind: "esi-row", format: FORMAT, table: "inspections", row: r }));
   }
   /** 양쪽을 맞춘다. base는 지난번에 맞춘 뒤의 표로, 양쪽에서 따로 고친 작성 중 기록을 가려낸다. */
-  async sync(mine, io) {
+  async sync(mine2, io) {
     const files = /* @__PURE__ */ new Map();
     for (const f of await this.find(this.has("row"))) {
       const k = `${f.appProperties["t"]}/${f.appProperties["k"]}`, o = files.get(k);
       if (!o || order(f.appProperties["v"], o.appProperties["v"]) > 0) files.set(k, f);
     }
     const theirs = { customers: [], staff: [], revisions: [], inspections: [] }, seen2 = /* @__PURE__ */ new Set();
-    const local2 = new Map(KEYS.flatMap((t) => mine[t].map((r) => [`${t}/${r.id}`, stamp(t, r)])));
+    const local2 = new Map(KEYS.flatMap((t) => mine2[t].map((r) => [`${t}/${r.id}`, stamp(t, r)])));
     const need = [...files].filter(([k, f]) => !k.startsWith("photos/") && local2.get(k) !== f.appProperties["v"]);
     await pool(need, async ([k, f]) => {
       const t = k.split("/")[0];
       if (KEYS.includes(t)) theirs[t].push(await this.read(f));
     });
-    const safe = readBackup(JSON.stringify(pack(theirs))), get2 = merge(mine, safe);
-    const mineNew = Object.fromEntries(KEYS.map((t) => [t, mine[t].filter((r) => files.get(`${t}/${r.id}`)?.appProperties["v"] !== stamp(t, r))]));
-    const give = merge(safe, mineNew), clash = new Set(safe.revisions.filter((x) => mine.revisions.some((m) => m.id === x.id && m.at !== x.at)).map((x) => x.inspectionId));
+    const safe = readBackup(JSON.stringify(pack(theirs))), get2 = merge(mine2, safe);
+    const mineNew = Object.fromEntries(KEYS.map((t) => [t, mine2[t].filter((r) => files.get(`${t}/${r.id}`)?.appProperties["v"] !== stamp(t, r))]));
+    const give = merge(safe, mineNew), clash = new Set(safe.revisions.filter((x) => mine2.revisions.some((m) => m.id === x.id && m.at !== x.at)).map((x) => x.inspectionId));
     const hold = (id) => id === io.skip || clash.has(id), base = { ...io.base }, conflicts = get2.conflicts;
     let kept = 0, down = 0, up = 0;
     const both = (id, a, b) => a && b && base[id] !== stamp("inspections", a) && base[id] !== stamp("inspections", b) && JSON.stringify([a.data, a.date]) !== JSON.stringify([b.data, b.date]);
     const down1 = get2.inspections.filter((r) => !hold(r.id)), down2 = get2.revisions.filter((r) => !hold(r.inspectionId));
-    await pool(photoIds([...mine.inspections, ...mine.revisions, ...down1, ...down2]), async (id) => {
+    await pool(photoIds([...mine2.inspections, ...mine2.revisions, ...down1, ...down2]), async (id) => {
       const f = files.get("photos/" + id), have = await io.photo(id);
       if (!have && f) {
         const [p] = readBackup(JSON.stringify(pack({ ...EMPTY, photos: [await this.read(f)] }))).photos;
@@ -1835,7 +1894,7 @@ Content-Type: application/json\r
     for (const s of get2.staff) if (await io.save("staff", s)) down++;
     for (const c of get2.customers) if (await io.save("customers", c)) down++;
     for (const r of down1) {
-      const m = mine.inspections.find((x) => x.id === r.id);
+      const m = mine2.inspections.find((x) => x.id === r.id);
       if (both(r.id, m, r)) {
         await this.keep(m);
         kept++;
@@ -1860,7 +1919,7 @@ Content-Type: application/json\r
       up++;
       base[r.id] = stamp("inspections", r);
     });
-    for (const r of mine.inspections) if (files.get("inspections/" + r.id)?.appProperties["v"] === stamp("inspections", r)) base[r.id] = stamp("inspections", r);
+    for (const r of mine2.inspections) if (files.get("inspections/" + r.id)?.appProperties["v"] === stamp("inspections", r)) base[r.id] = stamp("inspections", r);
     return { down, up, kept, conflicts, base };
   }
   /** 달마다 하나씩, 그날의 모든 기록과 사진을 한 파일로 남긴다. 이미 있으면 만들지 않는다. 옛 백업은 지우지 않는다. */
@@ -1936,19 +1995,22 @@ function emails(text) {
   const all = [...new Set((text ?? "").split(/[\s,;]+/).filter(Boolean))];
   return { ok: all.filter((x) => ONE.test(x)), bad: all.filter((x) => !ONE.test(x)) };
 }
-function draft(rec, title, open, to, staff2) {
+function draft(rec, title, open, to, staff2, writer2) {
+  const by = writer2 ?? staff2, mail = emails(by?.email).ok[0];
   const d = rec.date.split("-").map(Number);
   return {
     to: emails(to.email).ok.join(", "),
-    cc: emails(staff2?.email).ok.join(", "),
+    cc: emails((staff2 ?? writer2)?.email).ok.join(", "),
     subject: `[${title}] ${rec.customer.name} ${rec.date}${rec.rev > 1 ? ` (\uAC1C\uC815 ${rec.rev})` : ""}`,
     body: `${to.contact?.trim() ? `${to.contact.trim()}\uB2D8` : "\uB2F4\uB2F9\uC790\uB2D8"}, \uC548\uB155\uD558\uC138\uC694.
 ${COMPANY.name}\uC785\uB2C8\uB2E4.
 
 ${d[0]}\uB144 ${d[1]}\uC6D4 ${d[2]}\uC77C ${title} \uAE30\uB85D\uD45C\uB97C PDF\uB85C \uBCF4\uB0B4\uB4DC\uB9BD\uB2C8\uB2E4.${open ? `
 \uC870\uCE58\uAC00 \uD544\uC694\uD55C \uD56D\uBAA9\uC774 ${open}\uAC74 \uC788\uC73C\uB2C8 \uD655\uC778 \uBD80\uD0C1\uB4DC\uB9BD\uB2C8\uB2E4.` : ""}
-
-\uBB38\uC758: ${COMPANY.tel}`
+${by ? `
+\uB2F4\uB2F9: ${by.name}` : ""}
+\uBB38\uC758: ${by?.tel?.trim() || COMPANY.tel}${mail ? `
+\uC774\uBA54\uC77C: ${mail}` : ""}`
   };
 }
 function mailto(m) {
@@ -2100,7 +2162,13 @@ var customers = [];
 var inspections = [];
 var revisions = [];
 var staff = [];
-var loaded = { customers: false, inspections: false, revisions: false };
+var loaded = { customers: false, inspections: false, revisions: false, staff: false };
+var only = "";
+var me = () => whoIs(staff, local.get("esi.me"));
+var writer = () => me() ?? (!divided(staff) && active3(staff).length === 1 ? active3(staff)[0] : null);
+var boss = () => !divided(staff) || !!me()?.admin;
+var mine = () => visible({ customers, inspections }, staff, me(), only);
+var nameOf2 = (id) => staff.find((s) => s.id === id && !s.gone)?.name ?? "";
 var edit = null;
 var search = "";
 var timer = 0;
@@ -2162,9 +2230,9 @@ var badge = (r) => {
 };
 var row3 = (r) => `<a class="row" href="#${r.status === "draft" ? "rec" : "form"}-${esc(r.id)}"><span><b>${esc(r.customer.name)}</b><small>${esc(r.date)} \xB7 ${esc(moduleOf(r.module).title)}${r.rev > 1 ? ` \xB7 \uAC1C\uC815 ${r.rev}` : ""}</small></span>${badge(r)}</a>`;
 function backupHtml() {
-  if (store.kind === "cloud" || !inspections.length) return "";
+  if (store.kind === "cloud" || !inspections.length || !boss()) return "";
   const last2 = [local.get("esi.backup"), local.get("esi.drive.month")].filter(Boolean).sort().pop();
-  return (last2 ?? "").slice(0, 7) === today().slice(0, 7) ? "" : `<section><a class="find warn" href="#modules">${last2 ? `\uC774\uB2EC \uBC31\uC5C5\uC744 \uC544\uC9C1 \uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4 (\uB9C8\uC9C0\uB9C9 ${esc(last2)})` : "\uC544\uC9C1 \uBC31\uC5C5\uD55C \uC801\uC774 \uC5C6\uC2B5\uB2C8\uB2E4"}. ${onDrive() ? "\uAD6C\uAE00 \uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC5F0\uACB0\uD558\uBA74 \uC790\uB3D9\uC73C\uB85C \uB9CC\uB4ED\uB2C8\uB2E4." : "\uBC31\uC5C5 \uD30C\uC77C\uC744 \uB9CC\uB4E4\uC5B4 \uB2E4\uB978 \uACF3\uC5D0 \uBCF4\uAD00\uD558\uC138\uC694."}</a></section>`;
+  return (last2 ?? "").slice(0, 7) === today().slice(0, 7) ? "" : `<section><a class="find warn" href="#modules-set">${last2 ? `\uC774\uB2EC \uBC31\uC5C5\uC744 \uC544\uC9C1 \uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4 (\uB9C8\uC9C0\uB9C9 ${esc(last2)})` : "\uC544\uC9C1 \uBC31\uC5C5\uD55C \uC801\uC774 \uC5C6\uC2B5\uB2C8\uB2E4"}. ${onDrive() ? "\uAD6C\uAE00 \uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC5F0\uACB0\uD558\uBA74 \uC790\uB3D9\uC73C\uB85C \uB9CC\uB4ED\uB2C8\uB2E4." : "\uBC31\uC5C5 \uD30C\uC77C\uC744 \uB9CC\uB4E4\uC5B4 \uB2E4\uB978 \uACF3\uC5D0 \uBCF4\uAD00\uD558\uC138\uC694."}</a></section>`;
 }
 var onDrive = () => store.kind === "device" && configured();
 var syncing = false;
@@ -2187,7 +2255,7 @@ function driveHtml(full = false) {
   void ready().catch(() => {
   });
   const who = linked(), on = who && token(), at = local.get("esi.drive.at");
-  if (other) return `<section class="drive"><h2>\uB2E4\uB978 \uAD6C\uAE00 \uACC4\uC815\uC785\uB2C8\uB2E4</h2><p>\uC774 \uAE30\uAE30\uC758 \uAE30\uB85D\uC740 <b>${esc(local.get("esi.drive.last"))}</b> \uACC4\uC815\uACFC \uB9DE\uCD94\uB358 \uAC83\uC785\uB2C8\uB2E4. \uACC4\uC18D\uD558\uBA74 \uC218\uC6A9\uAC00 ${customers.length}\uACF3\uACFC \uC810\uAC80 \uAE30\uB85D ${inspections.length}\uAC74\uC774 <b>${esc(other)}</b> \uB4DC\uB77C\uC774\uBE0C\uC5D0 \uBAA8\uB450 \uC62C\uB77C\uAC11\uB2C8\uB2E4.</p><p class="hint">\uC62C\uB9AC\uC9C0 \uC54A\uC73C\uB824\uBA74 \uCDE8\uC18C\uD558\uACE0, \uBAA8\uB4C8 \uD654\uBA74\uC758 "\uC774 \uAE30\uAE30\uC758 \uAE30\uB85D \uC9C0\uC6B0\uAE30"\uB97C \uBA3C\uC800 \uD558\uC138\uC694.</p><div class="acts"><button type="button" class="btn line" data-drive="no">\uCDE8\uC18C</button><button type="button" class="btn" data-drive="yes">\uC774 \uACC4\uC815\uC5D0 \uC62C\uB9AC\uAE30</button></div></section>`;
+  if (other) return `<section class="drive"><h2>\uB2E4\uB978 \uAD6C\uAE00 \uACC4\uC815\uC785\uB2C8\uB2E4</h2><p>\uC774 \uAE30\uAE30\uC758 \uAE30\uB85D\uC740 <b>${esc(local.get("esi.drive.last"))}</b> \uACC4\uC815\uACFC \uB9DE\uCD94\uB358 \uAC83\uC785\uB2C8\uB2E4. \uACC4\uC18D\uD558\uBA74 \uC218\uC6A9\uAC00 ${customers.length}\uACF3\uACFC \uC810\uAC80 \uAE30\uB85D ${inspections.length}\uAC74\uC774 <b>${esc(other)}</b> \uB4DC\uB77C\uC774\uBE0C\uC5D0 \uBAA8\uB450 \uC62C\uB77C\uAC11\uB2C8\uB2E4.</p><p class="hint">\uC62C\uB9AC\uC9C0 \uC54A\uC73C\uB824\uBA74 \uCDE8\uC18C\uD558\uACE0, \uAD00\uB9AC \uD654\uBA74\uC758 "\uC774 \uAE30\uAE30\uC758 \uAE30\uB85D \uC9C0\uC6B0\uAE30"\uB97C \uBA3C\uC800 \uD558\uC138\uC694.</p><div class="acts"><button type="button" class="btn line" data-drive="no">\uCDE8\uC18C</button><button type="button" class="btn" data-drive="yes">\uC774 \uACC4\uC815\uC5D0 \uC62C\uB9AC\uAE30</button></div></section>`;
   if (!full) return on && !driveNote ? "" : `<section class="drive"><p>${driveNote ? esc(driveNote) : who ? "\uB4DC\uB77C\uC774\uBE0C \uB85C\uADF8\uC778\uC774 \uD480\uB838\uC2B5\uB2C8\uB2E4. \uAE30\uB85D\uC740 \uC774 \uAE30\uAE30\uC5D0 \uC800\uC7A5\uB418\uACE0 \uC788\uACE0, \uB2E4\uC2DC \uB85C\uADF8\uC778\uD558\uBA74 \uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC62C\uB77C\uAC11\uB2C8\uB2E4." : "\uAD6C\uAE00 \uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC5F0\uACB0\uD558\uBA74 \uAE30\uB85D\uC774 \uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC800\uC7A5\uB418\uACE0, \uB2E4\uB978 \uAE30\uAE30\uC5D0\uC11C\uB3C4 \uC774\uC5B4\uC11C \uBCFC \uC218 \uC788\uC2B5\uB2C8\uB2E4."}</p><button type="button" class="btn" data-drive="go">${on ? "\uB2E4\uC2DC \uB9DE\uCD94\uAE30" : who ? "\uB4DC\uB77C\uC774\uBE0C \uB85C\uADF8\uC778" : "\uAD6C\uAE00 \uB4DC\uB77C\uC774\uBE0C \uC5F0\uACB0"}</button></section>`;
   return `<section class="drive"><h2>\uAD6C\uAE00 \uB4DC\uB77C\uC774\uBE0C</h2><p>${who ? `${esc(who)} \uB4DC\uB77C\uC774\uBE0C\uC758 "\uC804\uAE30\uC810\uAC80" \uD3F4\uB354\uC5D0 \uC800\uC7A5\uD569\uB2C8\uB2E4.` : '\uC5F0\uACB0\uD558\uBA74 \uC774 \uAE30\uAE30\uC758 \uAE30\uB85D\uC774 \uB0B4 \uB4DC\uB77C\uC774\uBE0C\uC758 "\uC804\uAE30\uC810\uAC80" \uD3F4\uB354\uC5D0 \uC800\uC7A5\uB429\uB2C8\uB2E4. \uAC19\uC740 \uAD6C\uAE00 \uACC4\uC815\uC73C\uB85C \uC5F0\uACB0\uD55C \uAE30\uAE30\uB07C\uB9AC \uAE30\uB85D\uC774 \uB9DE\uCDB0\uC9D1\uB2C8\uB2E4.'}</p>${driveNote ? `<p class="find warn">${esc(driveNote)}</p>` : ""}
   <p class="hint">\uC0C1\uD638, \uC11C\uBA85, \uC0AC\uC9C4\uB3C4 \uD568\uAED8 \uC62C\uB77C\uAC11\uB2C8\uB2E4. \uC774 \uC571\uC740 \uC790\uAE30\uAC00 \uB9CC\uB4E0 \uD30C\uC77C\uB9CC \uBCFC \uC218 \uC788\uC2B5\uB2C8\uB2E4.${at ? `<br>\uB9C8\uC9C0\uB9C9\uC73C\uB85C \uB9DE\uCD98 \uB54C: ${esc(new Date(at).toLocaleString("ko-KR"))}` : ""}${who ? `<br>\uC6D4 \uBC31\uC5C5: ${esc(local.get("esi.drive.month") ?? "\uC544\uC9C1 \uC5C6\uC74C")} (\uB9E4\uB2EC \uD55C \uBC88 \uC790\uB3D9)` : ""}</p>
@@ -2196,21 +2264,21 @@ function driveHtml(full = false) {
 async function driveGo(sure = false) {
   try {
     if (!token()) await login(linked() ?? (other || null));
-    const me = await drive.who(), was = linked();
-    if (was && was !== me) {
+    const mail = await drive.who(), was = linked();
+    if (was && was !== mail) {
       forget();
       throw new Error(`\uC9C0\uB09C\uBC88 \uACC4\uC815(${was})\uACFC \uB2E4\uB978 \uACC4\uC815\uC785\uB2C8\uB2E4. \uACC4\uC815\uC744 \uBC14\uAFB8\uB824\uBA74 \uBA3C\uC800 \uC5F0\uACB0\uC744 \uB04A\uC5B4 \uC8FC\uC138\uC694`);
     }
     const last2 = local.get("esi.drive.last");
-    if (!was && last2 && last2 !== me && (customers.length || inspections.length || staff.length) && !(sure && me === other)) {
-      other = me;
+    if (!was && last2 && last2 !== mail && (customers.length || inspections.length || staff.length) && !(sure && mail === other)) {
+      other = mail;
       driveState();
       render();
       return;
     }
     other = "";
-    local.set("esi.drive.who", me);
-    local.set("esi.drive.last", me);
+    local.set("esi.drive.who", mail);
+    local.set("esi.drive.last", mail);
     driveNote = "";
   } catch (e) {
     say(e.message, true);
@@ -2251,11 +2319,11 @@ async function driveSync(loud = false) {
   syncing = true;
   waiting = false;
   driveState();
-  const mine = { customers: [...customers], inspections: [...inspections], revisions: [...revisions], staff: [...staff] };
+  const full = { customers: [...customers], inspections: [...inspections], revisions: [...revisions], staff: [...staff] };
   const find = (t, id) => ({ customers, inspections, revisions, staff })[t]?.find((x) => x.id === id);
-  const before = new Map(["customers", "inspections", "revisions", "staff"].flatMap((t) => mine[t].map((r) => [`${t}/${r.id}`, stamp(t, r)])));
+  const before = new Map(["customers", "inspections", "revisions", "staff"].flatMap((t) => full[t].map((r) => [`${t}/${r.id}`, stamp(t, r)])));
   try {
-    const r = await drive.sync(mine, {
+    const r = await drive.sync(full, {
       photo: (id) => store.get("photos", id),
       base: JSON.parse(local.get("esi.drive.base") ?? "{}"),
       ...edit ? { skip: edit.rec.id } : {},
@@ -2293,21 +2361,20 @@ async function driveSync(loud = false) {
   }
 }
 function overHtml() {
-  const o = loads(customers, staff).offices, t = [...o.filter((x) => x.over).map((x) => `${x.office} ${fmt(x.sum)} / ${fmt(x.limit)}\uC810`), ...o.flatMap((x) => x.people).filter((p) => p.over).map((p) => `${p.staff.name} ${fmt(p.sum)} / ${PER_PERSON}\uC810`)];
-  return t.length ? `<section><a class="find bad" href="#customers">\uAC00\uC911\uCE58 \uD55C\uB3C4\uB97C \uB118\uC5C8\uC2B5\uB2C8\uB2E4: ${esc(t.join(", "))}</a></section>` : "";
+  const o = loads(customers, staff).offices, t = [...o.filter((x) => x.over && boss()).map((x) => `${x.office} ${fmt(x.sum)} / ${fmt(x.limit)}\uC810`), ...o.flatMap((x) => x.people).filter((p) => p.over && (boss() || p.staff.id === me()?.id)).map((p) => `${p.staff.name} ${fmt(p.sum)} / ${PER_PERSON}\uC810`)];
+  return t.length ? `<section><a class="find bad" href="#modules-people">\uAC00\uC911\uCE58 \uD55C\uB3C4\uB97C \uB118\uC5C8\uC2B5\uB2C8\uB2E4: ${esc(t.join(", "))}</a></section>` : "";
 }
-var quarter = (d) => `${d.slice(0, 4)}-${Math.ceil(+d.slice(5, 7) / 3)}`;
 function home() {
-  const month = today().slice(0, 7), list = [...inspections].sort((a, b) => b.date.localeCompare(a.date) || b.updatedAt.localeCompare(a.updatedAt));
+  const { customers: customers2, inspections: inspections2 } = mine(), month = today().slice(0, 7), all = divided(staff) && boss() && !only, list = [...inspections2].sort((a, b) => b.date.localeCompare(a.date) || b.updatedAt.localeCompare(a.updatedAt));
   const q = search.trim(), hit = q ? list.filter((r) => r.customer.name.includes(q) || r.date.includes(q)) : list;
-  const due = customers.map((c) => ({ c, done: inspections.filter((r) => r.module === "monthly" && r.customerId === c.id && r.date.startsWith(month) && r.status === "done").length, need: visitPlan(c).times ?? 1, plan: visitPlan(c), heat: inspections.some((r) => r.module === "thermal" && r.customerId === c.id && r.status === "done" && quarter(r.date) === quarter(today())), power: inspections.some((r) => r.module === "quality" && r.customerId === c.id && r.status === "done" && r.date.slice(0, 4) === month.slice(0, 4)) }));
-  return `<header class="hero"><h1>${+month.slice(5)}\uC6D4 \uC810\uAC80</h1><p>${due.length ? `\uC218\uC6A9\uAC00 ${due.length}\uACF3 \uC911 ${due.filter((x) => x.done >= x.need).length}\uACF3\uC744 \uB9C8\uCCE4\uC2B5\uB2C8\uB2E4.` : "\uBA3C\uC800 \uC218\uC6A9\uAC00\uB97C \uB4F1\uB85D\uD558\uC138\uC694."}</p>
-  <div class="due">${due.map((x) => `<div><span><b>${esc(x.c.name)}</b><small>\uC6D4\uAC04 ${x.done} / ${x.need}\uD68C${x.plan.times ? "" : x.c.mode === "\uB300\uD589" ? " (\uC6A9\uB7C9 \uBBF8\uB4F1\uB85D)" : ""} \xB7 \uC774\uBC88 \uBD84\uAE30 \uC5F4\uD654\uC0C1 ${x.heat ? "\uC644\uB8CC" : "\uC804"} \xB7 \uC62C\uD574 \uC804\uC6D0\uD488\uC9C8 ${x.power ? "\uC644\uB8CC" : "\uC804"}</small></span><span class="bar"><i style="width:${Math.min(100, x.done / x.need * 100)}%"></i></span><div class="starts">${modules.map((m) => `<button type="button" data-start="${esc(x.c.id)}" data-mod="${m.id}">${esc(m.title)}</button>`).join("")}</div></div>`).join("")}</div>
+  const due = customers2.map((c) => ({ ...dueOf(c, inspections2, today()), plan: visitPlan(c) }));
+  return `<header class="hero"><h1>${+month.slice(5)}\uC6D4 \uC810\uAC80</h1><p>${due.length ? `\uC218\uC6A9\uAC00 ${due.length}\uACF3 \uC911 ${due.filter((x) => x.finished).length}\uACF3\uC744 \uB9C8\uCCE4\uC2B5\uB2C8\uB2E4.` : "\uBA3C\uC800 \uC218\uC6A9\uAC00\uB97C \uB4F1\uB85D\uD558\uC138\uC694."}</p>
+  <div class="due">${due.map((x) => `<div><span><b>${esc(x.c.name)}</b><small>${all ? `${esc(nameOf2(x.c.staff) || "\uB2F4\uB2F9 \uC5C6\uC74C")} \xB7 ` : ""}\uC6D4\uAC04 ${x.done} / ${x.need}\uD68C${x.plan.times ? "" : x.c.mode === "\uB300\uD589" ? " (\uC6A9\uB7C9 \uBBF8\uB4F1\uB85D)" : ""} \xB7 \uC774\uBC88 \uBD84\uAE30 \uC5F4\uD654\uC0C1 ${x.heat ? "\uC644\uB8CC" : "\uC804"} \xB7 \uC62C\uD574 \uC804\uC6D0\uD488\uC9C8 ${x.power ? "\uC644\uB8CC" : "\uC804"}</small></span><span class="bar"><i style="width:${Math.min(100, x.done / x.need * 100)}%"></i></span><div class="starts">${modules.map((m) => `<button type="button" data-start="${esc(x.c.id)}" data-mod="${m.id}">${esc(m.title)}</button>`).join("")}</div></div>`).join("")}</div>
   ${due.length ? "" : '<a class="btn" href="#customers">\uC218\uC6A9\uAC00 \uB4F1\uB85D</a>'}</header>${driveHtml()}${overHtml()}${backupHtml()}
-  <section><div class="sh"><h2>\uC810\uAC80 \uAE30\uB85D</h2>${customers.length ? '<a class="btn line" href="#scan">\uAE30\uC874 \uC885\uC774 \uAE30\uB85D \uB123\uAE30</a>' : ""}<input id="q" type="search" placeholder="\uC0C1\uD638, \uB0A0\uC9DC \uAC80\uC0C9" aria-label="\uAE30\uB85D \uAC80\uC0C9" value="${esc(search)}"></div>${hit.map(row3).join("") || `<p class="hint">${q ? "\uCC3E\uB294 \uAE30\uB85D\uC774 \uC5C6\uC2B5\uB2C8\uB2E4." : "\uC544\uC9C1 \uAE30\uB85D\uC774 \uC5C6\uC2B5\uB2C8\uB2E4."}</p>`}${store.kind === "cloud" || onDrive() ? "" : '<p class="hint">\uC790\uB8CC\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB429\uB2C8\uB2E4. <a href="#modules">\uC800\uC7A5 \uC704\uCE58\uC640 \uBC31\uC5C5 \uBCF4\uAE30</a></p>'}</section>`;
+  <section><div class="sh"><h2>\uC810\uAC80 \uAE30\uB85D</h2>${customers2.length ? '<a class="btn line" href="#scan">\uAE30\uC874 \uC885\uC774 \uAE30\uB85D \uB123\uAE30</a>' : ""}<input id="q" type="search" placeholder="\uC0C1\uD638, \uB0A0\uC9DC \uAC80\uC0C9" aria-label="\uAE30\uB85D \uAC80\uC0C9" value="${esc(search)}"></div>${hit.map(row3).join("") || `<p class="hint">${q ? "\uCC3E\uB294 \uAE30\uB85D\uC774 \uC5C6\uC2B5\uB2C8\uB2E4." : "\uC544\uC9C1 \uAE30\uB85D\uC774 \uC5C6\uC2B5\uB2C8\uB2E4."}</p>`}${store.kind === "cloud" || onDrive() ? "" : '<p class="hint">\uC790\uB8CC\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB429\uB2C8\uB2E4. <a href="#modules-set">\uC800\uC7A5 \uC704\uCE58\uC640 \uBC31\uC5C5 \uBCF4\uAE30</a></p>'}</section>`;
 }
 var scanView = () => `<header class="hero small"><a href="#home">\uBAA9\uB85D</a><h1>\uAE30\uC874 \uC885\uC774 \uAE30\uB85D \uB123\uAE30</h1><p>\uC885\uC774 \uAE30\uB85D \uD55C \uAC74\uC744 \uC0AC\uC9C4\uACFC \uD568\uAED8 \uC62E\uAE41\uB2C8\uB2E4.</p></header>
-  ${customers.length ? `<form id="scan" novalidate><section><div class="grid"><label class="fld"><span>\uC218\uC6A9\uAC00</span><i><select id="s-c">${customers.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}</select></i></label>
+  ${mine().customers.length ? `<form id="scan" novalidate><section><div class="grid"><label class="fld"><span>\uC218\uC6A9\uAC00</span><i><select id="s-c">${mine().customers.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}</select></i></label>
   <label class="fld"><span>\uC591\uC2DD</span><i><select id="s-m">${modules.map((m) => `<option value="${esc(m.id)}">${esc(m.title)}</option>`).join("")}</select></i></label>
   <label class="fld"><span>\uC885\uC774\uC5D0 \uC801\uD78C \uB0A0\uC9DC</span><i><input id="s-d" type="date"></i></label></div>
   <h3>1. \uC6D0\uBCF8 \uC0AC\uC9C4\uC774\uB098 \uC2A4\uCE94 (JPG, PNG)</h3><input id="s-p" type="file" accept="image/*" multiple aria-label="\uC6D0\uBCF8 \uC0AC\uC9C4 \uACE0\uB974\uAE30"><p class="hint">\uAE00\uC528\uAC00 \uB610\uB837\uD558\uACE0 \uADF8\uB9BC\uC790\uAC00 \uC5C6\uAC8C, \uC885\uC774 \uD55C \uC7A5\uC774 \uD654\uBA74\uC5D0 \uAF49 \uCC28\uAC8C \uCC0D\uC2B5\uB2C8\uB2E4. \uC5EC\uB7EC \uC7A5\uC774\uBA74 \uD568\uAED8 \uACE0\uB974\uC138\uC694.</p>
@@ -2369,7 +2436,7 @@ async function startScan(btn) {
 }
 function recordView(id) {
   if (!edit || edit.rec.id !== id) {
-    const r = inspections.find((x) => x.id === id);
+    const r = mine().inspections.find((x) => x.id === id);
     if (!r) return '<p class="hint">\uAE30\uB85D\uC744 \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.</p>';
     const saved = local.get("esi.edit." + id);
     let kept = null;
@@ -2392,7 +2459,7 @@ function recordView(id) {
   <section class="end">${base ? `<label>\uC815\uC815 \uC0AC\uC720<input id="reason" placeholder="\uC608: \uBD80\uC801\uD569 \uC870\uCE58 \uC644\uB8CC"></label>` : ""}<div id="missing"></div><div class="acts"><a class="btn line" href="#form-${esc(id)}">\uC591\uC2DD \uBCF4\uAE30</a><button type="submit" class="btn">${base ? "\uC815\uC815 \uD655\uC815" : "\uC810\uAC80 \uD655\uC815"}</button></div></section></form>`;
 }
 function formView(id) {
-  const live = edit?.rec.id === id && !edit.base ? edit.rec : inspections.find((x) => x.id === id);
+  const live = edit?.rec.id === id && !edit.base ? edit.rec : mine().inspections.find((x) => x.id === id);
   if (!live) return '<p class="hint">\uAE30\uB85D\uC744 \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.</p>';
   const revs = revisions.filter((r) => r.inspectionId === id).sort((a, b) => b.rev - a.rev);
   return `<header class="hero small"><a href="#home">\uBAA9\uB85D</a><h1>${esc(live.customer.name)}</h1><p>${esc(live.date)} \xB7 ${esc(moduleOf(live.module).title)} \uC591\uC2DD ${esc(moduleOf(live.module).version.ver)} ${badge(live)}</p><div class="acts"><button type="button" class="btn" id="pdf" data-id="${esc(id)}" hidden>PDF \uC800\uC7A5</button>${live.status === "done" ? `<a class="btn" id="mail" href="#mail-${esc(id)}" hidden>\uBA54\uC77C \uBCF4\uB0B4\uAE30</a>` : ""}<a class="btn line" href="#rec-${esc(id)}">${live.status === "done" ? "\uC815\uC815\uD558\uAE30" : "\uC774\uC5B4\uC11C \uC791\uC131"}</a></div></header>
@@ -2407,17 +2474,17 @@ var pdfName = (r) => `${r.date}_${r.customer.name.replace(/[\\/:*?"<>|]/g, "")}_
 var pdfOf = async (r) => (await loadPhotos(r), svgToPdf(moduleOf(r.module).paper(context(r))));
 var mailPdf = null;
 function mailView(id) {
-  const r = inspections.find((x) => x.id === id && x.status === "done");
+  const r = mine().inspections.find((x) => x.id === id && x.status === "done");
   if (!r) return '<p class="hint">\uD655\uC815\uD55C \uAE30\uB85D\uB9CC \uBA54\uC77C\uB85C \uBCF4\uB0BC \uC218 \uC788\uC2B5\uB2C8\uB2E4.</p>';
-  const c = customers.find((x) => x.id === r.customerId) ?? r.customer, m = draft(r, moduleOf(r.module).title, moduleOf(r.module).defects(r).filter((d) => !d.fixed).length, c, staff.find((s) => s.id === c.staff && !s.gone)), p = phone();
+  const c = customers.find((x) => x.id === r.customerId) ?? r.customer, m = draft(r, moduleOf(r.module).title, moduleOf(r.module).defects(r).filter((d) => !d.fixed).length, c, staff.find((s) => s.id === c.staff && !s.gone), writer() ?? void 0), p = phone();
   const f = (k, t, more = "") => `<label class="fld"><span>${t}</span><i><input id="m-${k}" ${more} value="${esc(m[k])}"></i></label>`, mail = 'type="text" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false"';
   return `<header class="hero small"><a href="#form-${esc(id)}">\uC591\uC2DD</a><h1>\uBA54\uC77C \uBCF4\uB0B4\uAE30</h1><p>${esc(r.customer.name)} \xB7 ${esc(r.date)} \xB7 ${esc(moduleOf(r.module).title)}</p></header>
   <section>${m.to ? "" : `<p class="find warn">\uB4F1\uB85D\uB41C \uB2F4\uB2F9\uC790 \uC774\uBA54\uC77C\uC774 \uC5C6\uC2B5\uB2C8\uB2E4. \uC544\uB798\uC5D0 \uC9C1\uC811 \uC801\uAC70\uB098, \uC218\uC6A9\uAC00 \uC815\uBCF4\uC5D0 \uB4F1\uB85D\uD558\uBA74 \uB2E4\uC74C\uBD80\uD130 \uC790\uB3D9\uC73C\uB85C \uCC44\uC6CC\uC9D1\uB2C8\uB2E4.</p>`}
-  ${f("to", "\uBC1B\uB294 \uC0AC\uB78C (\uC27C\uD45C\uB85C \uC5EC\uB7EC \uBA85)", mail)}${f("cc", "\uCC38\uC870 (\uB2F4\uB2F9 \uAE30\uC220\uC778\uB825)", mail)}${f("subject", "\uC81C\uBAA9")}
+  ${f("to", "\uBC1B\uB294 \uC0AC\uB78C (\uC27C\uD45C\uB85C \uC5EC\uB7EC \uBA85)", mail)}<div class="acts"><button type="button" class="btn line" data-copy="to">\uBC1B\uB294 \uC0AC\uB78C \uC8FC\uC18C \uBCF5\uC0AC</button></div>${f("cc", "\uCC38\uC870 (\uC791\uC131\uC790)", mail)}${f("subject", "\uC81C\uBAA9")}
   <label class="fld"><span>\uB0B4\uC6A9</span><i><textarea id="m-body" rows="9">${esc(m.body)}</textarea></i></label>
   <p class="hint">\uCCA8\uBD80: ${esc(pdfName(r))} <span id="m-ready">(\uB9CC\uB4DC\uB294 \uC911)</span></p>
   <div class="acts"><button type="button" class="btn" data-mail="${p ? "share" : "pc"}" disabled>${p ? "PDF \uCCA8\uBD80\uD574\uC11C \uBCF4\uB0B4\uAE30" : "PDF \uBC1B\uACE0 \uBA54\uC77C \uC4F0\uAE30"}</button>${p ? '<button type="button" class="btn line" data-mail="write" disabled>\uBA54\uC77C \uC571\uB9CC \uC5F4\uAE30</button>' : ""}</div>
-  <p class="hint">${p ? "<b>PDF \uCCA8\uBD80\uD574\uC11C \uBCF4\uB0B4\uAE30</b>: \uACF5\uC720 \uCC3D\uC5D0\uC11C \uBA54\uC77C \uC571\uC744 \uACE0\uB974\uBA74 PDF\uAC00 \uBD99\uC2B5\uB2C8\uB2E4. \uBC1B\uB294 \uC0AC\uB78C \uC8FC\uC18C\uB294 \uBCF5\uC0AC\uB418\uB2C8 \uBC1B\uB294 \uC0AC\uB78C \uCE78\uC5D0 \uBD99\uC5EC \uB123\uC73C\uC138\uC694.<br><b>\uBA54\uC77C \uC571\uB9CC \uC5F4\uAE30</b>: \uBC1B\uB294 \uC0AC\uB78C\uACFC \uCC38\uC870\uAE4C\uC9C0 \uCC44\uC6CC\uC9C0\uC9C0\uB9CC PDF\uB294 \uC9C1\uC811 \uCCA8\uBD80\uD574\uC57C \uD569\uB2C8\uB2E4." : "PDF\uB97C \uB2E4\uC6B4\uB85C\uB4DC \uD3F4\uB354\uC5D0 \uC800\uC7A5\uD558\uACE0 \uBA54\uC77C \uC571\uC744 \uC5FD\uB2C8\uB2E4. \uBC1B\uC740 PDF\uB97C \uBA54\uC77C\uC5D0 \uCCA8\uBD80\uD558\uC138\uC694. \uBA54\uC77C \uC571\uC774 \uC5F4\uB9AC\uC9C0 \uC54A\uC73C\uBA74 \uC708\uB3C4\uC6B0 \uC124\uC815\uC758 \uAE30\uBCF8 \uC571\uC5D0\uC11C \uBA54\uC77C \uC571\uC744 \uC815\uD574 \uC8FC\uC138\uC694."}<br>\uB9C8\uC9C0\uB9C9 \uBCF4\uB0B4\uAE30\uB294 \uBA54\uC77C \uC571\uC5D0\uC11C \uC9C1\uC811 \uB204\uB985\uB2C8\uB2E4.</p></section>`;
+  <p class="hint">${p ? "<b>PDF \uCCA8\uBD80\uD574\uC11C \uBCF4\uB0B4\uAE30</b>: \uACF5\uC720 \uCC3D\uC5D0\uC11C \uBA54\uC77C \uC571\uC744 \uACE0\uB974\uBA74 PDF\uC640 \uB0B4\uC6A9\uC774 \uB4E4\uC5B4\uAC11\uB2C8\uB2E4. \uD734\uB300\uD3F0\uC758 \uACF5\uC720 \uCC3D\uC740 \uBC1B\uB294 \uC0AC\uB78C\uC744 \uBA54\uC77C \uC571\uC5D0 \uB118\uAE30\uC9C0 \uBABB\uD569\uB2C8\uB2E4. \uC8FC\uC18C\uB97C \uBCF5\uC0AC\uD574 \uB450\uB2C8, \uBA54\uC77C\uC758 \uBC1B\uB294\uC0AC\uB78C \uCE78\uC744 \uAE38\uAC8C \uB20C\uB7EC <b>\uBD99\uC5EC\uB123\uAE30</b> \uD558\uC138\uC694.<br><b>\uBA54\uC77C \uC571\uB9CC \uC5F4\uAE30</b>: \uBC1B\uB294 \uC0AC\uB78C\uACFC \uCC38\uC870\uAE4C\uC9C0 \uCC44\uC6CC\uC9C0\uC9C0\uB9CC PDF\uB294 \uC9C1\uC811 \uCCA8\uBD80\uD574\uC57C \uD569\uB2C8\uB2E4." : "PDF\uB97C \uB2E4\uC6B4\uB85C\uB4DC \uD3F4\uB354\uC5D0 \uC800\uC7A5\uD558\uACE0 \uBA54\uC77C \uC571\uC744 \uC5FD\uB2C8\uB2E4. \uBC1B\uC740 PDF\uB97C \uBA54\uC77C\uC5D0 \uCCA8\uBD80\uD558\uC138\uC694. \uBA54\uC77C \uC571\uC774 \uC5F4\uB9AC\uC9C0 \uC54A\uC73C\uBA74 \uC708\uB3C4\uC6B0 \uC124\uC815\uC758 \uAE30\uBCF8 \uC571\uC5D0\uC11C \uBA54\uC77C \uC571\uC744 \uC815\uD574 \uC8FC\uC138\uC694."}<br>\uB9C8\uC9C0\uB9C9 \uBCF4\uB0B4\uAE30\uB294 \uBA54\uC77C \uC571\uC5D0\uC11C \uC9C1\uC811 \uB204\uB985\uB2C8\uB2E4.</p></section>`;
 }
 async function mailReady(id) {
   const r = inspections.find((x) => x.id === id && x.status === "done"), note2 = $("#m-ready");
@@ -2452,8 +2519,7 @@ async function mailGo(how) {
     return;
   }
   if (how === "share") {
-    void navigator.clipboard?.writeText(emails(m.to).ok.join(", ")).then(() => say("\uBC1B\uB294 \uC0AC\uB78C \uC8FC\uC18C\uB97C \uBCF5\uC0AC\uD588\uC2B5\uB2C8\uB2E4"), () => {
-    });
+    void navigator.clipboard?.writeText(emails(m.to).ok.join(", ")).then(() => say("\uBC1B\uB294 \uC0AC\uB78C \uC8FC\uC18C\uB97C \uBCF5\uC0AC\uD588\uC2B5\uB2C8\uB2E4. \uBA54\uC77C\uC758 \uBC1B\uB294\uC0AC\uB78C \uCE78\uC5D0 \uBD99\uC5EC \uB123\uC73C\uC138\uC694"), () => say("\uC8FC\uC18C\uB97C \uBCF5\uC0AC\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uBC1B\uB294 \uC0AC\uB78C\uC740 \uC9C1\uC811 \uC801\uC5B4 \uC8FC\uC138\uC694", true));
     const n = native(), name2 = pdfName(r), files = [new File([mailPdf.data], name2, { type: "application/pdf" })];
     try {
       if (n) await n.share(name2, mailPdf.data, m);
@@ -2480,10 +2546,10 @@ async function mailGo(how) {
   a.remove();
 }
 function defectsView() {
-  const all = inspections.flatMap((r) => moduleOf(r.module).defects(r).map((d) => ({ r, d }))).sort((a, b) => +a.d.fixed - +b.d.fixed || b.r.date.localeCompare(a.r.date));
+  const all = mine().inspections.flatMap((r) => moduleOf(r.module).defects(r).map((d) => ({ r, d }))).sort((a, b) => +a.d.fixed - +b.d.fixed || b.r.date.localeCompare(a.r.date));
   return `<header class="hero small"><h1>\uBD80\uC801\uD569</h1><p>\uBBF8\uC870\uCE58 ${all.filter((x) => !x.d.fixed).length}\uAC74</p></header><section>${all.map(({ r, d }) => `<a class="row" href="#rec-${esc(r.id)}"><span><b>${esc(d.label)}</b><small>${esc(r.customer.name)} \xB7 ${esc(r.date)} \xB7 ${esc(d.note || "\uB0B4\uC6A9 \uC5C6\uC74C")}</small></span><em class="tag ${d.fixed ? "" : "bad"}">${d.fixed ? "\uC870\uCE58 \uC644\uB8CC" : "\uBBF8\uC870\uCE58"}</em></a>`).join("") || '<p class="hint">\uB4F1\uB85D\uB41C \uBD80\uC801\uD569\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.</p>'}</section>`;
 }
-var blank = () => ({ id: uid(), name: "", no: "", volt: "22,900", kw: "", genKw: "", genVolt: "", solarKw: "", mult: "", contact: "", email: "", meter: "3\uC885", mode: "\uB300\uD589", banks: [{ name: "BANK1", kva: "" }], memo: "", updatedAt: "" });
+var blank = () => ({ id: uid(), staff: me() && !me().desk && !me().admin ? me().id : only || (me() && !me().desk ? me().id : ""), name: "", no: "", volt: "22,900", kw: "", genKw: "", genVolt: "", solarKw: "", mult: "", contact: "", email: "", meter: "3\uC885", mode: "\uB300\uD589", banks: [{ name: "BANK1", kva: "" }], memo: "", updatedAt: "" });
 function planHtml(c) {
   const p = visitPlan(c), out = [];
   const line = (t, l = "") => out.push(`<p class="${l ? `find ${l}` : "hint"}">${esc(t)}</p>`);
@@ -2505,13 +2571,10 @@ function weightHtml() {
   const skip = (n) => n ? `, \uC6A9\uB7C9 \uBBF8\uB4F1\uB85D ${n}\uACF3 \uC81C\uC678` : "";
   const bar2 = (sum, limit, over) => `<span class="bar${over ? " over" : ""}"><i style="width:${Math.min(100, sum / limit * 100)}%"></i></span>`;
   const body = w.offices.map((o) => `<div class="load"><p><b>${esc(o.office)}</b> ${fmt(o.sum)} / ${fmt(o.limit)}\uC810 <small>${o.people.length}\uBA85 \xD7 ${PER_HEAD}\uC810 \xB7 ${o.n}\uACF3${skip(o.unknown)}</small></p>${bar2(o.sum, o.limit, o.over)}${o.over ? `<p class="find bad">\uC0AC\uBB34\uC18C \uD55C\uB3C4\uB97C ${fmt(o.sum - o.limit)}\uC810 \uB118\uC5C8\uC2B5\uB2C8\uB2E4.</p>` : ""}
-    ${o.people.map((p) => `<button type="button" class="row" data-edits="${esc(p.staff.id)}"><span><b>${esc(p.staff.name)}</b><small>${fmt(p.sum)} / ${PER_PERSON}\uC810 \xB7 ${p.n}\uACF3${skip(p.unknown)}</small></span><em class="tag${p.over ? " bad" : ""}">${p.over ? `\uD55C\uB3C4 ${fmt(p.sum - PER_PERSON)}\uC810 \uB118\uC74C` : "\uC218\uC815"}</em></button>`).join("")}</div>`).join("");
-  const e = editingStaff;
-  return `<section><h2>\uAE30\uC220\uC778\uB825\uACFC \uAC00\uC911\uCE58 \uD55C\uB3C4</h2>${body || `<p>${w.total.n ? `\uB300\uD589\uC0AC\uC5C5\uC790 \uAC00\uC911\uCE58 \uD569\uACC4 ${fmt(w.total.sum)}\uC810 \xB7 ${w.total.n}\uACF3${skip(w.total.unknown)}` : ""}</p><p class="hint">\uAE30\uC220\uC778\uB825\uC744 \uB4F1\uB85D\uD558\uBA74 \uD55C\uB3C4\uC640 \uBE44\uAD50\uD569\uB2C8\uB2E4.</p>`}
+    ${o.people.map((p) => `<div class="row"><span><b>${esc(p.staff.name)}</b><small>${fmt(p.sum)} / ${PER_PERSON}\uC810 \xB7 ${p.n}\uACF3${skip(p.unknown)}</small></span><em class="tag${p.over ? " bad" : ""}">${p.over ? `\uD55C\uB3C4 ${fmt(p.sum - PER_PERSON)}\uC810 \uB118\uC74C` : "\uD55C\uB3C4 \uC548"}</em></div>`).join("")}</div>`).join("");
+  return `<section><h2>\uAC00\uC911\uCE58 \uD55C\uB3C4</h2>${body || `<p>${w.total.n ? `\uB300\uD589\uC0AC\uC5C5\uC790 \uAC00\uC911\uCE58 \uD569\uACC4 ${fmt(w.total.sum)}\uC810 \xB7 ${w.total.n}\uACF3${skip(w.total.unknown)}` : ""}</p><p class="hint">\uAD6C\uC131\uC6D0\uC744 \uB4F1\uB85D\uD558\uBA74 \uD55C\uB3C4\uC640 \uBE44\uAD50\uD569\uB2C8\uB2E4.</p>`}
   ${body && w.free.n ? `<p class="find warn">\uB2F4\uB2F9\uC790\uAC00 \uC5C6\uB294 \uC218\uC6A9\uAC00 ${w.free.n}\uACF3, ${fmt(w.free.sum)}\uC810${w.freeIn ? " (\uC0AC\uBB34\uC18C \uD569\uACC4\uC5D0\uB294 \uB4E4\uC5B4 \uC788\uC2B5\uB2C8\uB2E4)" : " (\uC5B4\uB290 \uC0AC\uBB34\uC18C\uC5D0\uB3C4 \uB4E4\uC5B4 \uC788\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4)"}</p>` : ""}
   ${solo.length ? `<p class="find ${alone > PER_HEAD ? "bad" : "info"}">\uAC1C\uC778\uB300\uD589\uC790\uB85C \uB4F1\uB85D\uD55C ${solo.length}\uACF3 ${fmt(alone)} / ${PER_HEAD}\uC810${alone > PER_HEAD ? ", \uD55C\uB3C4\uB97C \uB118\uC5C8\uC2B5\uB2C8\uB2E4" : ""}</p>` : ""}
-  ${e ? `<form id="staff" novalidate><h3>${staff.some((x) => x.id === e.id) ? "\uAE30\uC220\uC778\uB825 \uC218\uC815" : "\uAE30\uC220\uC778\uB825 \uB4F1\uB85D"}</h3><div class="grid"><label class="fld"><span>\uC774\uB984</span><i><input id="st-name" value="${esc(e.name)}"></i></label><label class="fld"><span>\uC0AC\uBB34\uC18C (\uD55C \uACF3\uC774\uBA74 \uBE44\uC6CC\uB3C4 \uB429\uB2C8\uB2E4)</span><i><input id="st-office" list="offices" value="${esc(e.office)}"></i></label><label class="fld"><span>\uC774\uBA54\uC77C (\uBA54\uC77C \uCC38\uC870\uC5D0 \uB4E4\uC5B4\uAC10)</span><i><input id="st-email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(e.email)}"></i></label><datalist id="offices">${w.offices.map((o) => `<option value="${esc(o.office)}">`).join("")}</datalist></div>
-  <div class="acts">${staff.some((x) => x.id === e.id) ? '<button type="button" class="btn line" id="gones">\uBA85\uB2E8\uC5D0\uC11C \uBE7C\uAE30</button>' : ""}<button type="button" class="btn line" id="cancels">\uCDE8\uC18C</button><button class="btn">\uC800\uC7A5</button></div></form>` : '<div class="acts"><button type="button" class="btn line" id="news">\uAE30\uC220\uC778\uB825 \uB4F1\uB85D</button></div>'}
   <details class="base"><summary>\uD55C\uB3C4\uB294 \uC5B4\uB5BB\uAC8C \uC815\uD574\uC9C0\uB098\uC694?</summary><p>\uC2DC\uD589\uADDC\uCE59 \uBCC4\uD45C 9\uC5D0 \uB530\uB77C \uB300\uD589\uC0AC\uC5C5\uC790\uB294 \uC0AC\uBB34\uC18C\uB9C8\uB2E4 \uC18C\uC18D \uAE30\uC220\uC778\uB825 \uC218 \xD7 ${PER_HEAD}\uC810\uAE4C\uC9C0 \uB9E1\uC744 \uC218 \uC788\uACE0, \uD55C \uC0AC\uB78C\uC740 ${PER_PERSON}\uC810\uAE4C\uC9C0 \uB9E1\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uC810\uC218\uB294 \uC218\uC804\uC6A9\uB7C9\uC73C\uB85C\uB9CC \uC149\uB2C8\uB2E4. \uBC1C\uC804\uAE30, \uD0DC\uC591\uAD11, \uC804\uAE30\uC800\uC7A5\uC7A5\uCE58 \uC810\uC218\uB294 \uB4E4\uC5B4 \uC788\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.</p></details></section>`;
 }
 function customersView() {
@@ -2522,14 +2585,14 @@ function customersView() {
   <label class="fld"><span>\uACC4\uB7C9\uAE30 \uC885\uB958 (\uD55C\uC804 \uACE0\uC555\uC6A9)</span><i><select id="c-meter" data-c="meter"><option value="">\uBAA8\uB984\xB7\uADF8 \uBC16 (\uBC88\uD638\uB9CC \uAE30\uB85D)</option>${METER_TYPES.map((m) => `<option value="${esc(m.id)}" ${e.meter === m.id ? "selected" : ""}>${esc(m.id === m.use || m.id.includes(m.use) ? m.id : `${m.id} \xB7 ${m.use}`)}</option>`).join("")}</select></i></label>
   <label class="fld"><span>\uAD00\uB9AC \uD615\uD0DC</span><i><select id="c-mode" data-c="mode">${["\uB300\uD589", "\uC0C1\uC8FC"].map((m) => `<option ${e.mode === m ? "selected" : ""}>${m}</option>`).join("")}</select></i></label>
   <label class="fld"><span>\uB300\uD589\uD558\uB294 \uACF3</span><i><select id="c-agent" data-c="agent">${AGENTS.map((m) => `<option ${agentOf(e) === m ? "selected" : ""}>${m}</option>`).join("")}</select></i></label>
-  <label class="fld"><span>\uB2F4\uB2F9 \uAE30\uC220\uC778\uB825</span><i><select id="c-staff" data-c="staff"><option value="">\uC815\uD558\uC9C0 \uC54A\uC74C</option>${staff.filter((s) => !s.gone).sort((a, b) => a.name.localeCompare(b.name, "ko")).map((s) => `<option value="${esc(s.id)}" ${e.staff === s.id ? "selected" : ""}>${esc(s.name)} (${esc(officeOf(s))})</option>`).join("")}</select></i></label>${f("times", "\uACC4\uC57D \uD69F\uC218 (\uC6D4, \uBE44\uC6B0\uBA74 \uBC95\uC815)", true)}${f("contact", "\uC218\uC6A9\uAC00 \uB2F4\uB2F9\uC790 \uC774\uB984")}</div><label class="fld"><span>\uB2F4\uB2F9\uC790 \uC774\uBA54\uC77C (\uC27C\uD45C\uB85C \uC5EC\uB7EC \uBA85)</span><i><input id="c-email" data-c="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(e.email)}"></i></label>
+  ${boss() ? `<label class="fld"><span>\uB2F4\uB2F9 \uAD6C\uC131\uC6D0</span><i><select id="c-staff" data-c="staff"><option value="">\uC815\uD558\uC9C0 \uC54A\uC74C</option>${workers(staff).map((s) => `<option value="${esc(s.id)}" ${e.staff === s.id ? "selected" : ""}>${esc(s.name)} (${esc(officeOf(s))})</option>`).join("")}</select></i></label>` : ""}${f("times", "\uACC4\uC57D \uD69F\uC218 (\uC6D4, \uBE44\uC6B0\uBA74 \uBC95\uC815)", true)}${f("contact", "\uC218\uC6A9\uAC00 \uB2F4\uB2F9\uC790 \uC774\uB984")}</div><label class="fld"><span>\uB2F4\uB2F9\uC790 \uC774\uBA54\uC77C (\uC27C\uD45C\uB85C \uC5EC\uB7EC \uBA85)</span><i><input id="c-email" data-c="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(e.email)}"></i></label>
   <div id="c-plan" aria-live="polite">${planHtml(e)}</div>
   <details class="base" open><summary>\uACC4\uB7C9\uAE30 1\uC885, 2\uC885, 3\uC885\uC740 \uBB34\uC5C7\uC774 \uB2E4\uB978\uAC00\uC694?</summary><p>\uD55C\uC804 \uACE0\uC555 \uACC4\uB7C9\uAE30\uB294 \uACC4\uC57D\uC885\uBCC4\uC5D0 \uB530\uB77C \uD45C\uC2DC \uBC88\uD638\uAC00 \uB2E4\uB985\uB2C8\uB2E4. \uAC19\uC740 5\uBC88\uC774\uB77C\uB3C4 3\uC885\uC740 \uC720\uD6A8\uC804\uB825\uB7C9, 1\uC885\uC740 \uBB34\uD6A8\uC804\uB825\uB7C9\uC785\uB2C8\uB2E4. \uC804\uAE30\uC694\uAE08 \uCCAD\uAD6C\uC11C\uC758 \uACC4\uC57D\uC885\uBCC4\uC744 \uBCF4\uACE0 \uACE0\uB974\uC138\uC694.</p>
   <dl class="meters">${[...METER_TYPES].sort((a, b) => a.id.localeCompare(b.id, "ko")).map((m) => `<dt>${esc(m.id)}${m.id.includes(m.use) ? "" : ` <small>${esc(m.use)}</small>`}</dt><dd>${esc(m.about)}<br>\uC801\uB294 \uBC88\uD638: ${esc([...m.readings, ...m.peaks].map((x) => `${x.no}\uBC88 ${x.name}`).join(", "))}${m.peaks.length ? "" : ". \uCD5C\uB300\uC804\uB825\uACFC \uC5ED\uB960\uC740 \uBC88\uD638 \uC5C6\uC774 \uB530\uB85C \uC801\uC2B5\uB2C8\uB2E4."}</dd>`).join("")}<dt>\uBAA8\uB984\xB7\uADF8 \uBC16</dt><dd>\uC800\uC555 \uACC4\uB7C9\uAE30\uC774\uAC70\uB098 \uC885\uB958\uB97C \uBAA8\uB97C \uB54C \uACE0\uB985\uB2C8\uB2E4. \uBC88\uD638\uC758 \uB73B\uC744 \uC9D0\uC791\uD558\uC9C0 \uC54A\uACE0 4~8\uBC88 \uC9C0\uCE68\uB9CC \uC801\uC2B5\uB2C8\uB2E4.</dd></dl></details>
   <h3>\uBCC0\uC555\uAE30 \uBC45\uD06C</h3>${e.banks.map((b, i) => `<div class="grid bank"><label class="fld"><span>\uC774\uB984</span><i><input id="c-bn${i}" data-bn="${i}" value="${esc(b.name)}"></i></label><label class="fld"><span>\uC6A9\uB7C9 (kVA)</span><i><input id="c-bk${i}" data-bk="${i}" inputmode="decimal" value="${esc(b.kva)}"></i></label></div>`).join("")}
   <div class="acts"><button type="button" class="btn line" id="addbank">\uBC45\uD06C \uCD94\uAC00</button>${e.banks.length > 1 ? '<button type="button" class="btn line" id="delbank">\uB9C8\uC9C0\uB9C9 \uBC45\uD06C \uBE7C\uAE30</button>' : ""}</div>
   <label class="fld"><span>\uBA54\uBAA8</span><i><input id="c-memo" data-c="memo" value="${esc(e.memo)}"></i></label><div class="acts"><button type="button" class="btn line" id="cancelc">\uCDE8\uC18C</button><button class="btn">\uC800\uC7A5</button></div></section></form>` : '<section><button type="button" class="btn" id="newc">\uC0C8 \uC218\uC6A9\uAC00 \uB4F1\uB85D</button></section>'}
-  ${e ? "" : weightHtml()}<section>${customers.map((c) => {
+  <section>${mine().customers.map((c) => {
     const v = visitPlan(c);
     return `<button type="button" class="row" data-editc="${esc(c.id)}"><span><b>${esc(c.name)}</b><small>${esc(c.volt)} V \xB7 ${esc(c.kw || "-")} kW \xB7 \uBC30\uC728 ${esc(c.mult || "\uBBF8\uB4F1\uB85D")} \xB7 \uACC4\uB7C9\uAE30 ${esc(c.meter || "\uC885\uB958 \uBBF8\uB4F1\uB85D")}${v.times ? ` \xB7 \uC6D4 ${v.times}\uD68C${v.gap ? `, ${v.gap}\uC77C \uC774\uC0C1` : ""}${v.contract && v.contract > (v.law ?? 0) ? " (\uACC4\uC57D)" : ""}` : c.mode === "\uB300\uD589" ? " \xB7 \uC6A9\uB7C9 \uBBF8\uB4F1\uB85D" : ""}${v.weight !== null ? ` \xB7 ${fmt(v.weight)}\uC810` : ""}${((n) => n ? ` \xB7 \uB2F4\uB2F9 ${esc(n)}` : "")(staff.find((s) => s.id === c.staff && !s.gone)?.name)}${c.email ? " \xB7 \uC774\uBA54\uC77C \uB4F1\uB85D" : ""}${c.memo ? `<br>${esc(c.memo)}` : ""}</small></span><em class="tag">\uC218\uC815</em></button>`;
   }).join("") || '<p class="hint">\uB4F1\uB85D\uB41C \uC218\uC6A9\uAC00\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4.</p>'}</section>`;
@@ -2554,21 +2617,64 @@ function wipeHtml() {
   return `<section><h2>\uC774 \uAE30\uAE30\uC758 \uAE30\uB85D \uC9C0\uC6B0\uAE30</h2><p>\uC5EC\uB7EC \uC0AC\uB78C\uC774 \uC4F0\uB294 \uAE30\uAE30\uC774\uAC70\uB098, \uAE30\uAE30\uB97C \uB118\uACA8\uC8FC\uAC70\uB098, \uB2E4\uB978 \uAD6C\uAE00 \uACC4\uC815\uC73C\uB85C \uBC14\uAFC0 \uB54C \uC501\uB2C8\uB2E4. \uC774 \uBE0C\uB77C\uC6B0\uC800\uC5D0 \uC788\uB294 \uC218\uC6A9\uAC00 ${customers.length}\uACF3, \uC810\uAC80 \uAE30\uB85D ${inspections.length}\uAC74\uACFC \uC0AC\uC9C4, \uC791\uC131 \uC911\uC778 \uB0B4\uC6A9\uC744 \uBAA8\uB450 \uC9C0\uC6C1\uB2C8\uB2E4.</p><p class="find warn">\uB418\uB3CC\uB9B4 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. ${safe ? "\uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC62C\uB77C\uAC04 \uAE30\uB85D\uC740 \uADF8\uB300\uB85C \uC788\uACE0, \uB2E4\uC2DC \uC5F0\uACB0\uD558\uBA74 \uBC1B\uC544 \uC635\uB2C8\uB2E4." : linked() ? "\uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC544\uC9C1 \uC62C\uB77C\uAC00\uC9C0 \uC54A\uC740 \uAE30\uB85D\uC774 \uC788\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uBA3C\uC800 \uB4DC\uB77C\uC774\uBE0C\uC5D0 \uB85C\uADF8\uC778\uD574 \uB9DE\uCD94\uC138\uC694." : "\uB4DC\uB77C\uC774\uBE0C\uB098 \uBC31\uC5C5 \uD30C\uC77C\uC5D0 \uC5C6\uB294 \uAE30\uB85D\uC740 \uC601\uC601 \uC0AC\uB77C\uC9D1\uB2C8\uB2E4. \uBA3C\uC800 \uBC31\uC5C5 \uD30C\uC77C\uC744 \uB9CC\uB4DC\uC138\uC694."}</p>
   <label class="fld"><span>\uC9C0\uC6B0\uB824\uBA74 "\uC9C0\uC6B0\uAE30"\uB77C\uACE0 \uC801\uC73C\uC138\uC694</span><i><input id="w-sure" data-hold autocomplete="off"></i></label><div class="acts"><button type="button" class="btn line" id="wipe">\uC774 \uAE30\uAE30\uC758 \uAE30\uB85D \uC9C0\uC6B0\uAE30</button></div></section>`;
 }
-var modulesView = () => `<header class="hero small"><h1>\uC810\uAC80 \uBAA8\uB4C8</h1><p>\uC218\uC6A9\uAC00, \uC774\uB825, \uBD80\uC801\uD569 \uAD00\uB9AC\uB294 \uBAA8\uB4E0 \uBAA8\uB4C8\uC774 \uD568\uAED8 \uC501\uB2C8\uB2E4.</p></header><section>${modules.map((m) => `<a class="row" href="#home"><span><b>${esc(m.title)}</b><small>${esc(m.period)} \xB7 ${esc(m.form)} \xB7 <b>\uC591\uC2DD ${esc(m.version.ver)}</b> (${esc(m.version.date.replace(/-/g, "\u2011"))})</small></span><em class="tag">\uC0AC\uC6A9 \uC911</em></a>`).join("")}${planned.map((m) => `<div class="row off"><span><b>${esc(m.title)}</b><small>${esc(m.period)} \xB7 ${esc(m.form)}</small></span><em class="tag draft">\uC608\uC815</em></div>`).join("")}</section><section><h2>\uD310\uC815 \uAE30\uC900</h2><p>${esc(STANDARD.id)}</p><p class="hint">\uD655\uC815\uD55C \uAE30\uB85D\uC5D0\uB294 \uB2F9\uC2DC \uAE30\uC900 \uC774\uB984\uC774 \uD568\uAED8 \uB0A8\uC2B5\uB2C8\uB2E4.</p></section>
-  ${driveHtml(true)}${whereHtml()}<section><h2>\uBC31\uC5C5\uACFC \uC62E\uAE30\uAE30</h2><p>\uD734\uB300\uD3F0\uC744 \uBC14\uAFB8\uAC70\uB098 \uC783\uC5B4\uBC84\uB9B4 \uB54C\uB97C \uB300\uBE44\uD574 \uD55C \uB2EC\uC5D0 \uD55C \uBC88 \uBC31\uC5C5 \uD30C\uC77C\uC744 \uB9CC\uB4E4\uC5B4 \uB450\uC138\uC694. \uB2E4\uB978 \uAE30\uAE30\uB85C \uC62E\uAE38 \uB54C\uB294 \uADF8 \uAE30\uAE30\uC5D0\uC11C "\uBC31\uC5C5 \uAC00\uC838\uC624\uAE30"\uB97C \uB204\uB985\uB2C8\uB2E4.</p><p class="hint">${local.get("esi.backup") ? `\uB9C8\uC9C0\uB9C9 \uBC31\uC5C5: ${esc(local.get("esi.backup"))}` : "\uC774 \uAE30\uAE30\uC5D0\uC11C \uB9CC\uB4E0 \uBC31\uC5C5\uC774 \uC544\uC9C1 \uC5C6\uC2B5\uB2C8\uB2E4."}</p>${sealed ? `<form id="unlock" novalidate><p><b>\uC7A0\uAE34 \uBC31\uC5C5 \uD30C\uC77C\uC785\uB2C8\uB2E4.</b> \uB9CC\uB4E4 \uB54C \uC815\uD55C \uBE44\uBC00\uBC88\uD638\uB97C \uC801\uC73C\uC138\uC694.</p><label class="fld"><span>\uBC31\uC5C5 \uBE44\uBC00\uBC88\uD638</span><i><input id="u-pw" type="password" data-hold autocomplete="off"></i></label><div class="acts"><button type="button" class="btn line" id="unlockno">\uCDE8\uC18C</button><button class="btn">\uC5F4\uC5B4\uC11C \uAC00\uC838\uC624\uAE30</button></div></form>` : `<div class="grid"><label class="fld"><span>\uBC31\uC5C5 \uBE44\uBC00\uBC88\uD638 (${MIN_PASSWORD}\uC790 \uC774\uC0C1, \uC120\uD0DD)</span><i><input id="b-pw" type="password" data-hold autocomplete="new-password"></i></label><label class="fld"><span>\uBE44\uBC00\uBC88\uD638 \uD55C \uBC88 \uB354</span><i><input id="b-pw2" type="password" data-hold autocomplete="new-password"></i></label></div><p class="hint">\uBE44\uBC00\uBC88\uD638\uB97C \uBE44\uC6B0\uBA74 \uD30C\uC77C\uC744 \uBC1B\uC740 \uC0AC\uB78C\uC740 \uB204\uAD6C\uB098 \uC0C1\uD638, \uC774\uBA54\uC77C, \uC11C\uBA85\uC744 \uBCFC \uC218 \uC788\uC2B5\uB2C8\uB2E4. <b>\uBE44\uBC00\uBC88\uD638\uB97C \uC78A\uC73C\uBA74 \uC544\uBB34\uB3C4 \uC5F4 \uC218 \uC5C6\uC73C\uB2C8</b> \uB530\uB85C \uC801\uC5B4 \uB450\uC138\uC694.</p>`}<div class="acts"${sealed ? " hidden" : ""}><button type="button" class="btn" id="export" hidden>\uBC31\uC5C5 \uD30C\uC77C \uB9CC\uB4E4\uAE30</button><button type="button" class="btn line" id="import">\uBC31\uC5C5 \uAC00\uC838\uC624\uAE30</button><input id="backup" type="file" accept=".json,application/json" hidden></div></section>
-  ${wipeHtml()}<section><h2>\uBC84\uC804 \uC815\uBCF4</h2><p><b>${VERSION}</b> (\uBC88\uD638 ${BUILD}) \xB7 ${RELEASED}</p><ul>${CHANGES.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>`;
+var settingsHtml = () => `<section>${modules.map((m) => `<a class="row" href="#home"><span><b>${esc(m.title)}</b><small>${esc(m.period)} \xB7 ${esc(m.form)} \xB7 <b>\uC591\uC2DD ${esc(m.version.ver)}</b> (${esc(m.version.date.replace(/-/g, "\u2011"))})</small></span><em class="tag">\uC0AC\uC6A9 \uC911</em></a>`).join("")}${planned.map((m) => `<div class="row off"><span><b>${esc(m.title)}</b><small>${esc(m.period)} \xB7 ${esc(m.form)}</small></span><em class="tag draft">\uC608\uC815</em></div>`).join("")}</section><section><h2>\uD310\uC815 \uAE30\uC900</h2><p>${esc(STANDARD.id)}</p><p class="hint">\uD655\uC815\uD55C \uAE30\uB85D\uC5D0\uB294 \uB2F9\uC2DC \uAE30\uC900 \uC774\uB984\uC774 \uD568\uAED8 \uB0A8\uC2B5\uB2C8\uB2E4.</p></section>
+  ${driveHtml(true)}${whereHtml()}${boss() ? backupBox() : '<section><h2>\uBC31\uC5C5</h2><p class="hint">\uBC31\uC5C5 \uB9CC\uB4E4\uAE30\uC640 \uAC00\uC838\uC624\uAE30, \uAE30\uAE30\uC758 \uAE30\uB85D \uC9C0\uC6B0\uAE30\uB294 \uAD00\uB9AC\uC790\uAC00 \uD569\uB2C8\uB2E4.</p></section>'}<section><h2>\uBC84\uC804 \uC815\uBCF4</h2><p><b>${VERSION}</b> (\uBC88\uD638 ${BUILD}) \xB7 ${RELEASED}</p><ul>${CHANGES.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>`;
+var backupBox = () => `<section><h2>\uBC31\uC5C5\uACFC \uC62E\uAE30\uAE30</h2><p>\uD734\uB300\uD3F0\uC744 \uBC14\uAFB8\uAC70\uB098 \uC783\uC5B4\uBC84\uB9B4 \uB54C\uB97C \uB300\uBE44\uD574 \uD55C \uB2EC\uC5D0 \uD55C \uBC88 \uBC31\uC5C5 \uD30C\uC77C\uC744 \uB9CC\uB4E4\uC5B4 \uB450\uC138\uC694. \uB2E4\uB978 \uAE30\uAE30\uB85C \uC62E\uAE38 \uB54C\uB294 \uADF8 \uAE30\uAE30\uC5D0\uC11C "\uBC31\uC5C5 \uAC00\uC838\uC624\uAE30"\uB97C \uB204\uB985\uB2C8\uB2E4.</p><p class="hint">${local.get("esi.backup") ? `\uB9C8\uC9C0\uB9C9 \uBC31\uC5C5: ${esc(local.get("esi.backup"))}` : "\uC774 \uAE30\uAE30\uC5D0\uC11C \uB9CC\uB4E0 \uBC31\uC5C5\uC774 \uC544\uC9C1 \uC5C6\uC2B5\uB2C8\uB2E4."}</p>${sealed ? `<form id="unlock" novalidate><p><b>\uC7A0\uAE34 \uBC31\uC5C5 \uD30C\uC77C\uC785\uB2C8\uB2E4.</b> \uB9CC\uB4E4 \uB54C \uC815\uD55C \uBE44\uBC00\uBC88\uD638\uB97C \uC801\uC73C\uC138\uC694.</p><label class="fld"><span>\uBC31\uC5C5 \uBE44\uBC00\uBC88\uD638</span><i><input id="u-pw" type="password" data-hold autocomplete="off"></i></label><div class="acts"><button type="button" class="btn line" id="unlockno">\uCDE8\uC18C</button><button class="btn">\uC5F4\uC5B4\uC11C \uAC00\uC838\uC624\uAE30</button></div></form>` : `<div class="grid"><label class="fld"><span>\uBC31\uC5C5 \uBE44\uBC00\uBC88\uD638 (${MIN_PASSWORD}\uC790 \uC774\uC0C1, \uC120\uD0DD)</span><i><input id="b-pw" type="password" data-hold autocomplete="new-password"></i></label><label class="fld"><span>\uBE44\uBC00\uBC88\uD638 \uD55C \uBC88 \uB354</span><i><input id="b-pw2" type="password" data-hold autocomplete="new-password"></i></label></div><p class="hint">\uBE44\uBC00\uBC88\uD638\uB97C \uBE44\uC6B0\uBA74 \uD30C\uC77C\uC744 \uBC1B\uC740 \uC0AC\uB78C\uC740 \uB204\uAD6C\uB098 \uC0C1\uD638, \uC774\uBA54\uC77C, \uC11C\uBA85\uC744 \uBCFC \uC218 \uC788\uC2B5\uB2C8\uB2E4. <b>\uBE44\uBC00\uBC88\uD638\uB97C \uC78A\uC73C\uBA74 \uC544\uBB34\uB3C4 \uC5F4 \uC218 \uC5C6\uC73C\uB2C8</b> \uB530\uB85C \uC801\uC5B4 \uB450\uC138\uC694.</p>`}<div class="acts"${sealed ? " hidden" : ""}><button type="button" class="btn" id="export" hidden>\uBC31\uC5C5 \uD30C\uC77C \uB9CC\uB4E4\uAE30</button><button type="button" class="btn line" id="import">\uBC31\uC5C5 \uAC00\uC838\uC624\uAE30</button><input id="backup" type="file" accept=".json,application/json" hidden></div></section>
+  ${wipeHtml()}`;
+var misses = 0;
+var lockedUntil = 0;
+var lastBoss = (id) => divided(staff) && !active3(staff).some((s) => s.admin && s.id !== id);
+var gateView = () => `<header class="hero"><h1>\uB204\uAC00 \uC4F0\uC2DC\uB098\uC694?</h1><p>\uAD6C\uC131\uC6D0\uB9C8\uB2E4 \uC790\uAE30 \uC218\uC6A9\uAC00\uC640 \uC810\uAC80 \uAE30\uB85D\uB9CC \uBCF4\uC785\uB2C8\uB2E4.</p></header>
+  <form id="gate" novalidate><section><label class="fld"><span>\uC774\uB984</span><i><select id="g-who">${active3(staff).map((s) => `<option value="${esc(s.id)}">${esc(s.name)}${s.admin ? " (\uAD00\uB9AC\uC790)" : ""}</option>`).join("")}</select></i></label>
+  <label class="fld"><span>\uBE44\uBC00\uBC88\uD638 (\uC815\uD558\uC9C0 \uC54A\uC558\uC73C\uBA74 \uBE44\uC6CC \uB450\uC138\uC694)</span><i><input id="g-pin" type="password" data-hold autocomplete="off"></i></label><div class="acts"><button class="btn">\uB4E4\uC5B4\uAC00\uAE30</button></div>
+  <p class="hint">\uBE44\uBC00\uBC88\uD638\uB97C \uC78A\uC73C\uBA74 \uAD00\uB9AC\uC790\uAC00 \uC0C8\uB85C \uC815\uD574 \uC904 \uC218 \uC788\uC2B5\uB2C8\uB2E4.</p></section></form>${driveHtml()}`;
+function whoBar(v) {
+  const m = me();
+  if (!divided(staff) || !m || ["rec", "form", "mail", "scan"].includes(v)) return "";
+  return `<div class="who"><span><b>${esc(m.name)}</b>${m.admin ? only ? ` \uAD00\uB9AC\uC790 \xB7 <b>${esc(nameOf2(only))}</b> \uC790\uB8CC\uB9CC \uBCF4\uB294 \uC911` : " \uAD00\uB9AC\uC790 \xB7 \uBAA8\uB450 \uBCF4\uB294 \uC911" : " \uB2D8\uC758 \uC790\uB8CC"}</span>${m.admin && only ? '<button type="button" data-only="">\uBAA8\uB450 \uBCF4\uAE30</button>' : ""}<button type="button" id="leave">\uB098\uAC00\uAE30</button></div>`;
+}
+function manageView(tab) {
+  const split = divided(staff), tabs = [...boss() ? [["all", "\uD1B5\uD569 \uD604\uD669"]] : [], ["people", boss() ? "\uAD6C\uC131\uC6D0\xB7\uC791\uC131\uC790" : "\uB0B4 \uC815\uBCF4"], ["set", "\uC800\uC7A5\xB7\uC124\uC815"]], now = tabs.some((t) => t[0] === tab) ? tab : split && boss() ? "all" : "people";
+  return `<header class="hero small"><h1>\uAD00\uB9AC</h1><p>${now === "all" ? `${+today().slice(5, 7)}\uC6D4 ${+today().slice(8)}\uC77C \uAE30\uC900 \uAD6C\uC131\uC6D0\uBCC4 \uC9C4\uD589 \uC0C1\uD669` : now === "people" ? "\uBA54\uC77C\uACFC \uC810\uAC80\uC790 \uCE78\uC5D0 \uB4E4\uC5B4\uAC00\uB294 \uC791\uC131\uC790 \uC815\uBCF4" : "\uC800\uC7A5 \uC704\uCE58, \uBC31\uC5C5, \uC591\uC2DD\uACFC \uBC84\uC804"}</p></header>
+  <div class="tabs" role="group" aria-label="\uAD00\uB9AC \uBA54\uB274">${tabs.map(([k, t]) => `<a href="#modules-${k}"${k === now ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</div>${now === "all" ? allHtml() : now === "people" ? peopleHtml() : settingsHtml()}`;
+}
+function allHtml() {
+  const w = summary2({ customers, inspections }, staff, today()), t = w.total;
+  if (!w.people.length) return '<section><p>\uAD6C\uC131\uC6D0\uC744 \uB4F1\uB85D\uD558\uACE0 \uC218\uC6A9\uAC00\uB9C8\uB2E4 \uB2F4\uB2F9\uC744 \uC815\uD558\uBA74, \uAD6C\uC131\uC6D0\uBCC4 \uC9C4\uD589 \uC0C1\uD669\uC774 \uC5EC\uAE30\uC5D0 \uBAA8\uC785\uB2C8\uB2E4.</p><a class="btn" href="#modules-people">\uAD6C\uC131\uC6D0 \uB4F1\uB85D</a></section>';
+  const line = (d) => `<li><span><b>${esc(d.c.name)}</b><small>\uC6D4\uAC04 ${d.done} / ${d.need}\uD68C \xB7 \uC5F4\uD654\uC0C1 ${d.heat ? "\uC644\uB8CC" : "\uC804"} \xB7 \uC804\uC6D0\uD488\uC9C8 ${d.power ? "\uC644\uB8CC" : "\uC804"}${d.last ? ` \xB7 \uB9C8\uC9C0\uB9C9 ${esc(d.last)}` : ""}</small></span>${d.open ? `<em class="tag bad">\uBBF8\uC870\uCE58 ${d.open}</em>` : `<em class="tag${d.finished ? "" : " draft"}">${d.finished ? "\uC644\uB8CC" : "\uB0A8\uC74C"}</em>`}</li>`;
+  const card = (s) => `<section class="mem"><div class="sh"><h2>${esc(s.staff?.name ?? "\uB2F4\uB2F9\uC774 \uC5C6\uB294 \uC218\uC6A9\uAC00")} <small>${s.staff ? esc(officeOf(s.staff)) : ""}</small></h2>${s.staff && divided(staff) ? `<button type="button" class="btn line" data-only="${esc(s.staff.id)}">\uC774 \uC790\uB8CC\uB9CC \uBCF4\uAE30</button>` : ""}</div>
+    ${s.dues.length ? `<p>\uC218\uC6A9\uAC00 ${s.dues.length}\uACF3 \uC911 <b>${s.finished}\uACF3</b> \uC644\uB8CC \xB7 \uBC29\uBB38 ${s.done} / ${s.need}\uD68C</p><span class="bar"><i style="width:${s.need ? Math.min(100, s.done / s.need * 100) : 0}%"></i></span><p class="hint">\uBBF8\uC870\uCE58 \uBD80\uC801\uD569 ${s.open}\uAC74 \xB7 \uC774\uBC88 \uBD84\uAE30 \uC5F4\uD654\uC0C1 ${s.heat}\uACF3 \xB7 \uC62C\uD574 \uC804\uC6D0\uD488\uC9C8 ${s.power}\uACF3 \xB7 \uAC00\uC911\uCE58 ${fmt(s.weight)}\uC810${s.last ? ` \xB7 \uB9C8\uC9C0\uB9C9 \uC810\uAC80 ${esc(s.last)}` : ""}</p>
+    <details><summary>\uC218\uC6A9\uAC00 ${s.dues.length}\uACF3 \uBCF4\uAE30</summary><ul>${[...s.dues].sort((a, b) => b.open - a.open || +a.finished - +b.finished).map(line).join("")}</ul></details>` : '<p class="hint">\uB9E1\uC740 \uC218\uC6A9\uAC00\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4.</p>'}</section>`;
+  return `<section class="total"><div><small>\uC218\uC6A9\uAC00</small><b>${t.dues.length}<i>\uACF3</i></b></div><div><small>\uC774\uBC88 \uB2EC \uC644\uB8CC</small><b>${t.finished}<i>\uACF3</i></b></div><div><small>\uB0A8\uC740 \uBC29\uBB38</small><b>${t.need - t.done}<i>\uD68C</i></b></div><div class="${t.open ? "bad" : ""}"><small>\uBBF8\uC870\uCE58 \uBD80\uC801\uD569</small><b>${t.open}<i>\uAC74</i></b></div></section>
+  ${w.free.dues.length ? `<section><p class="find warn">\uB2F4\uB2F9\uC774 \uC5C6\uB294 \uC218\uC6A9\uAC00\uAC00 ${w.free.dues.length}\uACF3 \uC788\uC2B5\uB2C8\uB2E4. \uAD00\uB9AC\uC790\uC5D0\uAC8C\uB9CC \uBCF4\uC774\uB2C8, \uC218\uC6A9\uAC00 \uD654\uBA74\uC5D0\uC11C \uB2F4\uB2F9 \uAD6C\uC131\uC6D0\uC744 \uC815\uD558\uC138\uC694.</p></section>` : ""}<div class="mems">${w.people.map(card).join("")}${w.free.dues.length ? card(w.free) : ""}</div>`;
+}
+function peopleHtml() {
+  const e = editingStaff, split = divided(staff), m = me(), list = boss() ? active3(staff) : m ? [m] : [], role = (s) => s.desk ? "\uAD00\uB9AC\uC790 (\uC810\uAC80 \uC548 \uD568)" : s.admin ? "\uAD6C\uC131\uC0AC\uC5C5\uC790 \uACB8 \uAD00\uB9AC\uC790" : "\uAD6C\uC131\uC0AC\uC5C5\uC790";
+  const f = (k, t, v, more = "") => `<label class="fld"><span>${t}</span><i><input id="st-${k}" ${more} value="${esc(v)}"></i></label>`, pw = 'type="password" autocomplete="new-password"';
+  if (e) return `<form id="staff" novalidate><section><h2>${staff.some((x) => x.id === e.id) ? "\uC815\uBCF4 \uC218\uC815" : "\uAD6C\uC131\uC6D0 \uB4F1\uB85D"}</h2><div class="grid">${f("name", "\uC774\uB984", e.name)}${f("office", "\uC0AC\uBB34\uC18C\xB7\uC0C1\uD638 (\uD55C \uACF3\uC774\uBA74 \uBE44\uC6CC\uB3C4 \uB429\uB2C8\uB2E4)", e.office, 'list="offices"')}${f("email", "\uC774\uBA54\uC77C (\uBA54\uC77C \uCC38\uC870\uC640 \uB05D\uC778\uC0AC)", e.email, 'inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false"')}${f("tel", "\uC804\uD654\uBC88\uD638 (\uBA54\uC77C \uB05D\uC778\uC0AC)", e.tel, 'inputmode="tel"')}
+  ${boss() ? `<label class="fld"><span>\uC5ED\uD560</span><i><select id="st-role">${[["work", "\uAD6C\uC131\uC0AC\uC5C5\uC790"], ["both", "\uAD6C\uC131\uC0AC\uC5C5\uC790 \uACB8 \uAD00\uB9AC\uC790"], ["desk", "\uAD00\uB9AC\uC790 (\uC810\uAC80 \uC548 \uD568)"]].map(([v, t]) => `<option value="${v}" ${(e.desk ? "desk" : e.admin ? "both" : "work") === v ? "selected" : ""}>${t}</option>`).join("")}</select></i></label>` : ""}
+  ${f("pin", `\uBE44\uBC00\uBC88\uD638 (${MIN_PIN}\uC790 \uC774\uC0C1${e.pin ? ", \uBE44\uC6B0\uBA74 \uADF8\uB300\uB85C" : ""})`, "", pw)}${f("pin2", "\uBE44\uBC00\uBC88\uD638 \uD55C \uBC88 \uB354", "", pw)}</div><datalist id="offices">${[...new Set(active3(staff).map(officeOf))].map((o) => `<option value="${esc(o)}">`).join("")}</datalist>
+  <p class="hint">\uAD00\uB9AC\uC790\uB97C \uC815\uD558\uBA74 \uADF8\uB54C\uBD80\uD130 \uAD6C\uC131\uC6D0\uB9C8\uB2E4 \uC790\uAE30 \uC218\uC6A9\uAC00\uB9CC \uBCF4\uC774\uACE0, \uC571\uC744 \uC5F4 \uB54C \uC774\uB984\uACFC \uBE44\uBC00\uBC88\uD638\uB97C \uBB3B\uC2B5\uB2C8\uB2E4.</p>
+  <div class="acts">${boss() && staff.some((x) => x.id === e.id) ? '<button type="button" class="btn line" id="gones">\uBA85\uB2E8\uC5D0\uC11C \uBE7C\uAE30</button>' : ""}<button type="button" class="btn line" id="cancels">\uCDE8\uC18C</button><button class="btn">\uC800\uC7A5</button></div></section></form>`;
+  return `<section><h2>${boss() ? `\uAD6C\uC131\uC6D0 <small>${list.length}\uBA85</small>` : "\uB0B4 \uC815\uBCF4"}</h2>${list.map((s) => `<button type="button" class="row" data-edits="${esc(s.id)}"><span><b>${esc(s.name)}</b><small>${role(s)} \xB7 ${esc(officeOf(s))}<br>${esc(s.email || "\uC774\uBA54\uC77C \uBBF8\uB4F1\uB85D")} \xB7 ${esc(s.tel || "\uC804\uD654\uBC88\uD638 \uBBF8\uB4F1\uB85D")}${split && !s.pin ? " \xB7 \uBE44\uBC00\uBC88\uD638 \uC5C6\uC74C" : ""}</small></span><em class="tag">\uC218\uC815</em></button>`).join("") || '<p class="hint">\uAD6C\uC131\uC0AC\uC5C5\uC790\uB97C \uB4F1\uB85D\uD558\uBA74 \uC774\uB984, \uC774\uBA54\uC77C, \uC804\uD654\uBC88\uD638\uAC00 \uC810\uAC80\uD45C\uC640 \uBA54\uC77C\uC5D0 \uC790\uB3D9\uC73C\uB85C \uB4E4\uC5B4\uAC11\uB2C8\uB2E4.</p>'}
+  ${boss() ? '<div class="acts"><button type="button" class="btn" id="news">\uAD6C\uC131\uC6D0 \uB4F1\uB85D</button></div>' : ""}</section>
+  ${boss() && list.length ? `<section><h2>\uAC1C\uC778\uBCC4 \uAD6C\uBD84</h2><p>${split ? "\uCF1C\uC838 \uC788\uC2B5\uB2C8\uB2E4. \uAD6C\uC131\uC6D0\uC740 \uB2F4\uB2F9\uC73C\uB85C \uC815\uD574\uC9C4 \uC218\uC6A9\uAC00\uB9CC \uBCF4\uACE0, \uAD00\uB9AC\uC790\uB294 \uBAA8\uB450 \uBD05\uB2C8\uB2E4." : "\uAEBC\uC838 \uC788\uC2B5\uB2C8\uB2E4. \uD55C \uC0AC\uB78C\uC758 \uC5ED\uD560\uC744 \uAD00\uB9AC\uC790\uB85C \uBC14\uAFB8\uBA74 \uCF1C\uC9D1\uB2C8\uB2E4."}</p><p class="hint">\uC5EC\uB7EC \uAE30\uAE30\uC5D0\uC11C \uC4F0\uB824\uBA74 <b>\uBAA8\uB4E0 \uAE30\uAE30\uB97C \uAC19\uC740 \uAD6C\uAE00 \uACC4\uC815\uC758 \uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC5F0\uACB0</b>\uD558\uC138\uC694. \uC11C\uBC84\uAC00 \uC5C6\uB294 \uC571\uC774\uB77C \uD654\uBA74\uC744 \uB098\uB204\uB294 \uAE30\uB2A5\uC774\uACE0, \uC5F0\uACB0\uD55C \uAE30\uAE30 \uC548\uC5D0\uB294 \uBAA8\uB4E0 \uAD6C\uC131\uC6D0\uC758 \uC790\uB8CC\uAC00 \uB4E4\uC5B4 \uC788\uC2B5\uB2C8\uB2E4. \uAD00\uB9AC\uC790 \uBE44\uBC00\uBC88\uD638\uB97C \uC78A\uC744 \uB54C\uB97C \uB300\uBE44\uD574 \uAD00\uB9AC\uC790\uB97C \uB450 \uBA85 \uB450\uB294 \uAC83\uC774 \uC548\uC804\uD569\uB2C8\uB2E4.</p>${split ? '<div class="acts"><button type="button" class="btn line" id="merge">\uAD6C\uBD84 \uB044\uAE30</button></div>' : ""}</section>` : ""}
+  ${boss() ? weightHtml() : ""}`;
+}
 var dashPick = "";
 var plantId = "";
 var plantPick = { layer: "state", open: "" };
-var plantCustomer = () => customers.find((c) => c.id === plantId) ?? customers.find((c) => inspections.some((r) => r.customerId === c.id && r.status === "done")) ?? customers[0] ?? null;
+var plantCustomer = () => {
+  const { customers: customers2, inspections: inspections2 } = mine();
+  return customers2.find((c) => c.id === plantId) ?? customers2.find((c) => inspections2.some((r) => r.customerId === c.id && r.status === "done")) ?? customers2[0] ?? null;
+};
 function metersView() {
-  const has2 = (id) => inspections.some((r) => r.customerId === id && r.module === "monthly" && r.status === "done");
-  const pick2 = dashPick === SIM || customers.some((c) => c.id === dashPick) ? dashPick : customers.find((c) => has2(c.id))?.id ?? customers[0]?.id ?? SIM;
+  const { customers: customers2, inspections: inspections2 } = mine(), pick2 = dashPick === SIM || customers2.some((c) => c.id === dashPick) ? dashPick : customers2.find((c) => inspections2.some((r) => r.customerId === c.id && r.module === "monthly" && r.status === "done"))?.id ?? customers2[0]?.id ?? SIM;
   if (pick2 === SIM) {
     const s = simulate(today().slice(0, 7));
-    return dashboard(customers, SIM, s.customer, s.recs);
+    return dashboard(customers2, SIM, s.customer, s.recs);
   }
-  return dashboard(customers, pick2, customers.find((c) => c.id === pick2), inspections.filter((r) => r.customerId === pick2));
+  return dashboard(customers2, pick2, customers2.find((c) => c.id === pick2), inspections2.filter((r) => r.customerId === pick2));
 }
 function showTip(e) {
   const hit = e.target.closest(".hit");
@@ -2587,9 +2693,16 @@ function route() {
 }
 function render() {
   const [v, id] = route();
-  if (!loaded.customers || !loaded.inspections) return;
+  if (!loaded.customers || !loaded.inspections || !loaded.staff) return;
   if (v !== "rec" && edit) void saveDraft();
-  main.innerHTML = v === "rec" ? recordView(id) : v === "form" ? formView(id) : v === "mail" ? mailView(id) : v === "defects" ? defectsView() : v === "customers" ? customersView() : v === "modules" ? modulesView() : v === "scan" ? scanView() : v === "meters" ? metersView() : v === "plant" ? plantView(customers, plantCustomer(), inspections, plantPick, today()) : home();
+  const gate = divided(staff) && !me();
+  document.body.classList.toggle("gate", gate);
+  if (gate) {
+    document.documentElement.dataset["view"] = "gate";
+    main.innerHTML = gateView();
+    return;
+  }
+  main.innerHTML = whoBar(v) + (v === "rec" ? recordView(id) : v === "form" ? formView(id) : v === "mail" ? mailView(id) : v === "defects" ? defectsView() : v === "customers" ? customersView() : v === "modules" ? manageView(id) : v === "scan" ? scanView() : v === "meters" ? metersView() : v === "plant" ? plantView(mine().customers, plantCustomer(), inspections, plantPick, today()) : home());
   document.documentElement.dataset["view"] = v;
   document.querySelectorAll("nav a").forEach((a) => a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + (["rec", "form", "mail", "scan"].includes(v) ? "home" : v)));
   if (v === "rec" && edit) {
@@ -2717,7 +2830,7 @@ async function start(cid, mid) {
   const rec = { id: uid(), module: mod.id, customerId: cid, customer: structuredClone(c), date: today(), status: "draft", data: {}, rev: 0, standard: STANDARD.id, formVer: mod.version.ver, origin: "", updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
   const ctx = context(rec);
   rec.data = mod.init(c, ctx.prev);
-  rec.data["inspector"] = local.get("esi.name") ?? "";
+  rec.data["inspector"] = writer()?.name ?? local.get("esi.name") ?? "";
   if ("visit" in rec.data) rec.data["visit"] = String(ctx.siblings.filter((s) => s.date.slice(0, 7) === rec.date.slice(0, 7)).length + 1);
   inspections = [...inspections, rec];
   edit = { rec: structuredClone(rec), base: null, dirty: true };
@@ -2963,10 +3076,65 @@ main.addEventListener("click", async (ev) => {
     scrollTo(0, 0);
     return;
   }
-  if (d["edits"]) {
+  if (d["edits"] && (boss() || d["edits"] === me()?.id)) {
     editingStaff = structuredClone(staff.find((s) => s.id === d["edits"]));
     render();
     $("#st-name").focus();
+    return;
+  }
+  if (d["copy"]) {
+    const { ok } = emails($("#m-to").value);
+    if (!ok.length) {
+      say("\uBC1B\uB294 \uC0AC\uB78C \uC774\uBA54\uC77C\uC744 \uC801\uC73C\uC138\uC694", true);
+      $("#m-to").focus();
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(ok.join(", "));
+      say(`\uBCF5\uC0AC\uD588\uC2B5\uB2C8\uB2E4: ${ok.join(", ")}`);
+    } catch {
+      $("#m-to").select();
+      say("\uC790\uB3D9\uC73C\uB85C \uBCF5\uC0AC\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uC120\uD0DD\uB41C \uC8FC\uC18C\uB97C \uAE38\uAC8C \uB20C\uB7EC \uBCF5\uC0AC\uD558\uC138\uC694", true);
+    }
+    return;
+  }
+  if (d["only"] !== void 0) {
+    only = d["only"];
+    go("home");
+    scrollTo(0, 0);
+    return;
+  }
+  if (b.id === "leave") {
+    if (edit) await saveDraft();
+    edit = null;
+    editingCustomer = null;
+    editingStaff = null;
+    only = "";
+    search = "";
+    local.set("esi.me", null);
+    go("home");
+    return;
+  }
+  if (b.id === "merge") {
+    if (!d["sure"]) {
+      d["sure"] = "1";
+      b.textContent = "\uBAA8\uB450\uAC00 \uC804\uCCB4 \uC790\uB8CC\uB97C \uBD05\uB2C8\uB2E4. \uD55C \uBC88 \uB354 \uB204\uB974\uC138\uC694";
+      return;
+    }
+    try {
+      for (const s of staff.filter((x) => x.admin)) {
+        const row4 = { ...s, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
+        delete row4.admin;
+        await store.put("staff", row4);
+        staff = staff.map((x) => x.id === row4.id ? row4 : x);
+      }
+      only = "";
+      say("\uAC1C\uC778\uBCC4 \uAD6C\uBD84\uC744 \uAED0\uC2B5\uB2C8\uB2E4");
+    } catch (x) {
+      say("\uC800\uC7A5\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uB2E4\uC2DC \uB20C\uB7EC \uC8FC\uC138\uC694.", true);
+      console.error(x);
+    }
+    render();
     return;
   }
   if (b.id === "news") {
@@ -2981,6 +3149,10 @@ main.addEventListener("click", async (ev) => {
     return;
   }
   if (b.id === "gones") {
+    if (lastBoss(editingStaff.id)) {
+      say("\uAD00\uB9AC\uC790\uAC00 \uD55C \uBA85\uC740 \uC788\uC5B4\uC57C \uD569\uB2C8\uB2E4. \uB2E4\uB978 \uAD00\uB9AC\uC790\uB97C \uBA3C\uC800 \uC815\uD558\uC138\uC694", true);
+      return;
+    }
     const n = customers.filter((c) => c.staff === editingStaff.id).length;
     if (!d["sure"]) {
       d["sure"] = "1";
@@ -3169,7 +3341,7 @@ async function restore(text) {
   for (const s of plan.staff) await store.put("staff", s);
   for (const c of plan.customers) await store.put("customers", c);
   for (const r of plan.inspections) await store.put("inspections", r);
-  say(`\uC810\uAC80 \uAE30\uB85D ${plan.inspections.length}\uAC74, \uC218\uC6A9\uAC00 ${plan.customers.length}\uACF3, \uAE30\uC220\uC778\uB825 ${plan.staff.length}\uBA85\uC744 \uAC00\uC838\uC654\uC2B5\uB2C8\uB2E4${plan.conflicts.length ? `. \uC591\uCABD\uC5D0\uC11C \uB2E4\uB974\uAC8C \uACE0\uCE5C ${plan.conflicts.length}\uAC74\uC740 \uADF8\uB300\uB85C \uB450\uC5C8\uC2B5\uB2C8\uB2E4: ${plan.conflicts.join(", ")}` : ""}`, plan.conflicts.length > 0);
+  say(`\uC810\uAC80 \uAE30\uB85D ${plan.inspections.length}\uAC74, \uC218\uC6A9\uAC00 ${plan.customers.length}\uACF3, \uAD6C\uC131\uC6D0 ${plan.staff.length}\uBA85\uC744 \uAC00\uC838\uC654\uC2B5\uB2C8\uB2E4${plan.conflicts.length ? `. \uC591\uCABD\uC5D0\uC11C \uB2E4\uB974\uAC8C \uACE0\uCE5C ${plan.conflicts.length}\uAC74\uC740 \uADF8\uB300\uB85C \uB450\uC5C8\uC2B5\uB2C8\uB2E4: ${plan.conflicts.join(", ")}` : ""}`, plan.conflicts.length > 0);
 }
 function forgetLocal() {
   try {
@@ -3178,6 +3350,8 @@ function forgetLocal() {
   }
 }
 async function saveStaff(s, done2) {
+  const was = local.get("esi.me"), self = me()?.id === s.id || !divided(staff) && !!s.admin;
+  if (self) local.set("esi.me", ticket(s));
   try {
     const row4 = { ...s, updatedAt: (/* @__PURE__ */ new Date()).toISOString() };
     await store.put("staff", row4);
@@ -3185,7 +3359,8 @@ async function saveStaff(s, done2) {
     editingStaff = null;
     say(done2);
   } catch (x) {
-    say("\uAE30\uC220\uC778\uB825\uC744 \uC800\uC7A5\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uB2E4\uC2DC \uB20C\uB7EC \uC8FC\uC138\uC694.", true);
+    if (self) local.set("esi.me", was);
+    say("\uAD6C\uC131\uC6D0\uC744 \uC800\uC7A5\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uB2E4\uC2DC \uB20C\uB7EC \uC8FC\uC138\uC694.", true);
     console.error(x);
   }
   render();
@@ -3209,8 +3384,38 @@ main.addEventListener("submit", async (ev) => {
     return;
   }
   if (f.id === "scan") return void startScan(btn);
+  if (f.id === "gate") {
+    const s = staff.find((x) => x.id === $("#g-who").value), pin = $("#g-pin"), wait = Math.ceil((lockedUntil - Date.now()) / 1e3);
+    if (!s) {
+      say("\uC774\uB984\uC744 \uACE0\uB974\uC138\uC694", true);
+      return;
+    }
+    if (wait > 0) {
+      say(`${wait}\uCD08 \uB4A4\uC5D0 \uB2E4\uC2DC \uD574 \uC8FC\uC138\uC694`, true);
+      return;
+    }
+    btn.disabled = true;
+    const ok = await checkPin(pin.value, s.pin);
+    btn.disabled = false;
+    if (!ok) {
+      if (++misses >= 5) {
+        misses = 0;
+        lockedUntil = Date.now() + 3e4;
+      }
+      say("\uBE44\uBC00\uBC88\uD638\uAC00 \uB9DE\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4", true);
+      pin.value = "";
+      pin.focus();
+      return;
+    }
+    misses = 0;
+    only = "";
+    local.set("esi.me", ticket(s));
+    go(s.admin ? "modules" : "home");
+    return;
+  }
   if (f.id === "staff") {
-    const s = { ...editingStaff, name: $("#st-name").value.trim(), office: $("#st-office").value.trim(), email: $("#st-email").value.trim() };
+    const role = $("#st-role")?.value, pin = $("#st-pin").value;
+    const s = { ...editingStaff, tel: $("#st-tel").value.trim(), ...role === void 0 ? {} : { admin: role !== "work", desk: role === "desk" }, name: $("#st-name").value.trim(), office: $("#st-office").value.trim(), email: $("#st-email").value.trim() };
     if (emails(s.email).bad.length) {
       say(`\uC774\uBA54\uC77C \uC8FC\uC18C\uB97C \uD655\uC778\uD558\uC138\uC694: ${emails(s.email).bad.join(", ")}`, true);
       $("#st-email").focus();
@@ -3226,9 +3431,40 @@ main.addEventListener("submit", async (ev) => {
       $("#st-name").focus();
       return;
     }
+    if (!s.admin && lastBoss(s.id)) {
+      say("\uAD00\uB9AC\uC790\uAC00 \uD55C \uBA85\uC740 \uC788\uC5B4\uC57C \uD569\uB2C8\uB2E4. \uB2E4\uB978 \uAD00\uB9AC\uC790\uB97C \uBA3C\uC800 \uC815\uD558\uC138\uC694", true);
+      return;
+    }
+    if (s.desk && customers.some((c2) => c2.staff === s.id)) {
+      say("\uB9E1\uC740 \uC218\uC6A9\uAC00\uAC00 \uC788\uC5B4 \uAD00\uB9AC\uB9CC \uD558\uB294 \uC0AC\uB78C\uC73C\uB85C \uBC14\uAFC0 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uC218\uC6A9\uAC00\uC758 \uB2F4\uB2F9\uC744 \uBA3C\uC800 \uBC14\uAFB8\uC138\uC694", true);
+      return;
+    }
+    if (pin && pin.length < MIN_PIN) {
+      say(`\uBE44\uBC00\uBC88\uD638\uB294 ${MIN_PIN}\uC790 \uC774\uC0C1\uC73C\uB85C \uC801\uC73C\uC138\uC694`, true);
+      $("#st-pin").focus();
+      return;
+    }
+    if (pin !== $("#st-pin2").value) {
+      say("\uBE44\uBC00\uBC88\uD638 \uB450 \uCE78\uC774 \uC11C\uB85C \uB2E4\uB985\uB2C8\uB2E4", true);
+      $("#st-pin2").focus();
+      return;
+    }
+    if (s.admin && !s.pin && !pin) {
+      say("\uAD00\uB9AC\uC790\uB294 \uBE44\uBC00\uBC88\uD638\uAC00 \uC788\uC5B4\uC57C \uD569\uB2C8\uB2E4", true);
+      $("#st-pin").focus();
+      return;
+    }
     btn.disabled = true;
+    try {
+      if (pin) s.pin = await makePin(pin);
+    } catch (x) {
+      btn.disabled = false;
+      say("\uBE44\uBC00\uBC88\uD638\uB97C \uB9CC\uB4E4\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uB2E4\uC2DC \uB20C\uB7EC \uC8FC\uC138\uC694.", true);
+      console.error(x);
+      return;
+    }
     editingStaff = s;
-    return void saveStaff(s, "\uAE30\uC220\uC778\uB825\uC744 \uC800\uC7A5\uD588\uC2B5\uB2C8\uB2E4");
+    return void saveStaff(s, "\uAD6C\uC131\uC6D0\uC744 \uC800\uC7A5\uD588\uC2B5\uB2C8\uB2E4");
   }
   const c = editingCustomer;
   c.name = c.name.trim();
@@ -3300,13 +3536,13 @@ async function boot(kept) {
   }
   const quiet = () => {
     const v = route()[0];
-    return v === "rec" || v === "mail" || editingCustomer !== null || editingStaff !== null || document.activeElement?.id === "q";
+    return v === "rec" || v === "mail" || editingCustomer !== null || editingStaff !== null || document.activeElement?.id === "q" || typing();
   };
   const got = (k, set) => {
     const first = !loaded[k];
     set();
     loaded[k] = true;
-    if (loaded.customers && loaded.inspections) clearTimeout(slow);
+    if (loaded.customers && loaded.inspections && loaded.staff) clearTimeout(slow);
     if (first || !quiet()) render();
   };
   const fail = (m) => {
@@ -3315,10 +3551,7 @@ async function boot(kept) {
     say(`\uC800\uC7A5\uC18C\uB97C \uC77D\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. ${m}`, true);
   };
   store.watch("customers", (r) => got("customers", () => customers = r.sort((a, b) => a.name.localeCompare(b.name, "ko"))), fail);
-  store.watch("staff", (r) => {
-    staff = r;
-    if (!quiet()) render();
-  }, () => say("\uAE30\uC220\uC778\uB825 \uBA85\uB2E8\uC744 \uC77D\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.", true));
+  store.watch("staff", (r) => got("staff", () => staff = r), fail);
   store.watch("inspections", (r) => got("inspections", () => inspections = r), fail);
   store.watch("revisions", (r) => got("revisions", () => revisions = r), fail);
   status(store.kind === "cloud" ? "\uC800\uC7A5\uB428" : "\uD734\uB300\uD3F0\uC5D0 \uC800\uC7A5");
